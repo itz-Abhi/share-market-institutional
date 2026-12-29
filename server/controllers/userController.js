@@ -7,6 +7,124 @@ const { ensureBrokerSchema } = require('../utils/brokerHelper');
 
 const AVATARS_DIR = path.join(__dirname, '..', 'uploads', 'avatars');
 const MAX_AVATAR_BYTES = 3 * 1024 * 1024; // 3 MB
+const MAX_IMAGE_DIMENSION = 10000;
+
+/**
+ * Inspect binary magic bytes and image headers to verify a buffer is a genuine PNG, JPEG, or WebP.
+ * Returns 'png' | 'jpg' | 'webp' or null if invalid/spoofed.
+ */
+function detectValidImageFormat(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 16) {
+    return null;
+  }
+
+  // 1. PNG: 8-byte signature + IHDR chunk with non-zero dimensions
+  if (
+    buffer.length >= 24 &&
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a &&
+    buffer.toString('ascii', 12, 16) === 'IHDR'
+  ) {
+    const width = buffer.readUInt32BE(16);
+    const height = buffer.readUInt32BE(20);
+    if (width > 0 && height > 0 && width <= MAX_IMAGE_DIMENSION && height <= MAX_IMAGE_DIMENSION) {
+      return 'png';
+    }
+    return null;
+  }
+
+  // 2. WebP: RIFF....WEBP + valid VP8/VP8L/VP8X chunk
+  if (
+    buffer.length >= 20 &&
+    buffer.toString('ascii', 0, 4) === 'RIFF' &&
+    buffer.toString('ascii', 8, 12) === 'WEBP'
+  ) {
+    const chunkType = buffer.toString('ascii', 12, 16);
+    if (chunkType === 'VP8 ' && buffer.length >= 30 && buffer[23] === 0x9d && buffer[24] === 0x01 && buffer[25] === 0x2a) {
+      const width = buffer.readUInt16LE(26) & 0x3fff;
+      const height = buffer.readUInt16LE(28) & 0x3fff;
+      if (width > 0 && height > 0 && width <= MAX_IMAGE_DIMENSION && height <= MAX_IMAGE_DIMENSION) {
+        return 'webp';
+      }
+      return null;
+    }
+    if (chunkType === 'VP8L' && buffer.length >= 25 && buffer[20] === 0x2f) {
+      const b1 = buffer.readUInt32LE(21);
+      const width = (b1 & 0x3fff) + 1;
+      const height = ((b1 >> 14) & 0x3fff) + 1;
+      if (width > 0 && height > 0 && width <= MAX_IMAGE_DIMENSION && height <= MAX_IMAGE_DIMENSION) {
+        return 'webp';
+      }
+      return null;
+    }
+    if (chunkType === 'VP8X' && buffer.length >= 30) {
+      const width = 1 + (buffer[24] | (buffer[25] << 8) | (buffer[26] << 16));
+      const height = 1 + (buffer[27] | (buffer[28] << 8) | (buffer[29] << 16));
+      if (width > 0 && height > 0 && width <= MAX_IMAGE_DIMENSION && height <= MAX_IMAGE_DIMENSION) {
+        return 'webp';
+      }
+      return null;
+    }
+    return null;
+  }
+
+  // 3. JPEG: SOI (FF D8 FF) + valid SOF marker with non-zero dimensions
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    let offset = 2;
+    while (offset < buffer.length) {
+      if (buffer[offset] !== 0xff) {
+        return null;
+      }
+      while (offset < buffer.length && buffer[offset] === 0xff) {
+        offset += 1;
+      }
+      if (offset >= buffer.length) break;
+
+      const marker = buffer[offset];
+      offset += 1;
+
+      if (marker === 0xd9 || marker === 0xda) {
+        break;
+      }
+      if (marker === 0x00 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) {
+        continue;
+      }
+
+      if (offset + 2 > buffer.length) {
+        return null;
+      }
+      const segmentLength = buffer.readUInt16BE(offset);
+      if (segmentLength < 2 || offset + segmentLength > buffer.length) {
+        return null;
+      }
+
+      const isSofMarker =
+        (marker >= 0xc0 && marker <= 0xc3) ||
+        (marker >= 0xc5 && marker <= 0xc7) ||
+        (marker >= 0xc9 && marker <= 0xcb) ||
+        (marker >= 0xcd && marker <= 0xcf);
+
+      if (isSofMarker && segmentLength >= 7) {
+        const height = buffer.readUInt16BE(offset + 3);
+        const width = buffer.readUInt16BE(offset + 5);
+        if (width > 0 && height > 0 && width <= MAX_IMAGE_DIMENSION && height <= MAX_IMAGE_DIMENSION) {
+          return 'jpg';
+        }
+        return null;
+      }
+
+      offset += segmentLength;
+    }
+  }
+
+  return null;
+}
 
 /**
  * Get User Profile
@@ -352,18 +470,38 @@ const uploadAvatar = async (req, res, next) => {
       return apiError(res, 'Please select an image file to upload.', 422);
     }
 
-    const match = image_data.match(/^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=]+)$/i);
+    const match = image_data.match(/^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=\s]+)$/i);
     if (!match) {
       return apiError(res, 'Only PNG, JPG, JPEG, or WebP images are supported.', 422);
     }
 
     const rawExt = match[1].toLowerCase();
-    const ext = rawExt === 'jpeg' ? 'jpg' : rawExt;
-    const buffer = Buffer.from(match[2], 'base64');
+    const claimedExt = rawExt === 'jpeg' ? 'jpg' : rawExt;
+    const cleanBase64 = match[2].replace(/\s+/g, '');
+    const buffer = Buffer.from(cleanBase64, 'base64');
 
     if (!buffer.length || buffer.length > MAX_AVATAR_BYTES) {
       return apiError(res, 'Profile image size must be under 3 MB.', 422);
     }
+
+    const detectedExt = detectValidImageFormat(buffer);
+    if (!detectedExt) {
+      return apiError(
+        res,
+        'Invalid or corrupted image file. Only genuine PNG, JPG, or WebP images are allowed.',
+        422
+      );
+    }
+
+    if (detectedExt !== claimedExt) {
+      return apiError(
+        res,
+        'Image file content does not match its declared format. Please upload a valid PNG, JPG, or WebP image.',
+        422
+      );
+    }
+
+    const ext = detectedExt;
 
     await fs.promises.mkdir(AVATARS_DIR, { recursive: true });
 
@@ -421,6 +559,7 @@ const getAvatar = async (req, res, next) => {
     }
 
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'public, max-age=86400');
     return res.sendFile(filePath);
   } catch (err) {
