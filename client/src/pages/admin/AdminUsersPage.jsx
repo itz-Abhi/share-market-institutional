@@ -44,8 +44,8 @@ function generateStrongPassword() {
   ].sort(() => Math.random() - 0.5).join('');
 }
 
-function generatePin4() {
-  return String(Math.floor(1000 + Math.random() * 9000));
+function generatePin6() {
+  return String(Math.floor(100000 + Math.random() * 900000));
 }
 
 function classifyClient(u) {
@@ -85,7 +85,7 @@ export const AdminUsersPage = () => {
     setResetPwdEnabled(true);
     setResetPinEnabled(true);
     setNewPassword(generateStrongPassword());
-    setNewPin(generatePin4());
+    setNewPin(generatePin6());
     setShowNewPassword(true);
     setMustChangePwd(true);
     setResetDoneInfo(null);
@@ -598,7 +598,7 @@ export const AdminUsersPage = () => {
                                   type="button"
                                   onClick={() => openResetModal(u)}
                                   className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap transition-colors"
-                                  title="Reset Password or 4-Digit Security PIN"
+                                  title="Reset Password or 6-Digit Security PIN"
                                 >
                                   <KeyRound className="w-3 h-3 shrink-0" /> Reset Login
                                 </button>
@@ -671,7 +671,7 @@ export const AdminUsersPage = () => {
                     <div><span className="text-slate-400">New Password:</span> <strong className="text-navy-950">{resetDoneInfo.password}</strong></div>
                   )}
                   {resetDoneInfo.pin && (
-                    <div><span className="text-slate-400">New 4-Digit PIN:</span> <strong className="text-navy-950">{resetDoneInfo.pin}</strong></div>
+                    <div><span className="text-slate-400">New 6-Digit PIN:</span> <strong className="text-navy-950">{resetDoneInfo.pin}</strong></div>
                   )}
                 </div>
                 <div className="flex justify-end gap-2">
@@ -709,7 +709,7 @@ export const AdminUsersPage = () => {
                     type="button"
                     onClick={() => {
                       setNewPassword(generateStrongPassword());
-                      setNewPin(generatePin4());
+                      setNewPin(generatePin6());
                     }}
                     className="inline-flex items-center gap-1 text-[11px] font-semibold text-finblue-600 hover:underline"
                   >
@@ -760,7 +760,7 @@ export const AdminUsersPage = () => {
                   )}
                 </div>
 
-                {/* 4-Digit Security PIN section */}
+                {/* 6-Digit Security PIN section */}
                 <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
                   <label className="flex items-center gap-2 font-semibold text-navy-950 cursor-pointer">
                     <input
@@ -769,15 +769,15 @@ export const AdminUsersPage = () => {
                       onChange={(e) => setResetPinEnabled(e.target.checked)}
                       className="rounded border-slate-300 text-finblue-600"
                     />
-                    Reset 4-Digit Security PIN
+                    Reset 6-Digit Security PIN
                   </label>
                   {resetPinEnabled && (
                     <input
                       type="text"
                       value={newPin}
-                      onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                      maxLength={4}
-                      placeholder="4-digit PIN"
+                      onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      maxLength={6}
+                      placeholder="6-digit PIN"
                       className="admin-input w-full px-3 py-2 text-xs tracking-widest font-semibold"
                       required
                     />

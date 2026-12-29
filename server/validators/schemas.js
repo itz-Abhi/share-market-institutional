@@ -318,7 +318,7 @@ const brokerManageValidator = [
   body('security_pin')
     .optional({ checkFalsy: true })
     .trim()
-    .matches(/^\d{4}$/).withMessage('Broker Security PIN must be exactly 4 digits'),
+    .matches(/^\d{6}$/).withMessage('Broker Security PIN must be exactly 6 digits'),
   body('is_active').optional().isBoolean(),
   validate
 ];

@@ -100,7 +100,7 @@ async function runTests() {
     const searchRes = await request('GET', '/api/stocks/search?q=TCS');
     assert(searchRes.status === 200 && searchRes.body.data.results.length > 0, 'Stock search autocomplete finds matching ticker');
 
-    // 5. Auth: Login as Investor (Password + 4-Digit Security PIN)
+    // 5. Auth: Login as Investor (Password + 6-Digit Security PIN)
     const investorLogin = await request('POST', '/api/auth/login', {
       email: 'investor@growsmart.demo',
       password: 'GrowSmart@2026!',
@@ -145,7 +145,7 @@ async function runTests() {
       password: 'GrowSmart@2026!',
       security_pin: '999999'
     });
-    assert(badPinLogin.status === 401 && badPinLogin.body.success === false, 'Wrong 4-digit Security PIN rejects authentication with 401');
+    assert(badPinLogin.status === 401 && badPinLogin.body.success === false, 'Wrong 6-digit Security PIN rejects authentication with 401');
 
     // 8. Watchlist Operations
     const wlGet = await request('GET', '/api/watchlist', null, { Authorization: `Bearer ${investorToken}` });

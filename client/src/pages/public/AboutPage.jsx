@@ -63,7 +63,7 @@ const COMPLIANCE_POINTS = [
   {
     icon: Lock,
     title: '2-Factor Security PIN',
-    text: 'Client accounts are protected with bcrypt password hashing, a dedicated 4-digit Security PIN, and masked KYC references.',
+    text: 'Client accounts are protected with bcrypt password hashing, a dedicated 6-digit Security PIN, and masked KYC references.',
   },
 ];
 

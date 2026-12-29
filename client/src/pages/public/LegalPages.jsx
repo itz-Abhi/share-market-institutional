@@ -73,7 +73,7 @@ const KNOWLEDGE_BASE_ITEMS = [
     id: 9,
     category: 'safety',
     q: 'How does GrowSmart protect my login and client account?',
-    a: 'Every account uses 2-Factor authentication combining a strong password and a dedicated 4-digit Security PIN (both hashed using bcrypt), HttpOnly session cookies, and masked references for bank account, PAN, and Demat IDs inside the dashboard.',
+    a: 'Every account uses 2-Factor authentication combining a strong password and a dedicated 6-digit Security PIN (both hashed using bcrypt), HttpOnly session cookies, and masked references for bank account, PAN, and Demat IDs inside the dashboard.',
   },
   {
     id: 10,
@@ -357,7 +357,7 @@ export const PrivacyPage = () => (
 
     <div className="space-y-1.5">
       <h3 className="font-bold text-base text-navy-950">3. Data Security &amp; 2FA Controls</h3>
-      <p>We employ bcrypt hashing for passwords and 4-digit Security PINs, HttpOnly JWT cookie handling, masked bank/Demat identifiers in UI displays, and strict role-based access controls.</p>
+      <p>We employ bcrypt hashing for passwords and 6-digit Security PINs, HttpOnly JWT cookie handling, masked bank/Demat identifiers in UI displays, and strict role-based access controls.</p>
     </div>
   </LegalDocShell>
 );

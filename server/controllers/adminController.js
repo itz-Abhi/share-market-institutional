@@ -1394,7 +1394,7 @@ const adminOpenDematRegistration = async (req, res, next) => {
 };
 
 /**
- * Admin: Reset a client's Password and/or 4-Digit Security PIN
+ * Admin: Reset a client's Password and/or 6-Digit Security PIN
  * POST /api/admin/users/:id/reset-credentials
  */
 const adminResetUserCredentials = async (req, res, next) => {
@@ -1406,7 +1406,7 @@ const adminResetUserCredentials = async (req, res, next) => {
     const cleanPin = String(new_pin || '').trim();
 
     if (!cleanPassword && !cleanPin) {
-      return apiError(res, 'Please provide a new password, a new 4-digit Security PIN, or both.', 422);
+      return apiError(res, 'Please provide a new password, a new 6-digit Security PIN, or both.', 422);
     }
 
     if (cleanPassword) {
@@ -1425,8 +1425,8 @@ const adminResetUserCredentials = async (req, res, next) => {
       }
     }
 
-    if (cleanPin && !/^\d{4}$/.test(cleanPin)) {
-      return apiError(res, 'Security PIN must be exactly 4 digits.', 422);
+    if (cleanPin && !/^\d{6}$/.test(cleanPin)) {
+      return apiError(res, 'Security PIN must be exactly 6 digits.', 422);
     }
 
     const saltRounds = 10;

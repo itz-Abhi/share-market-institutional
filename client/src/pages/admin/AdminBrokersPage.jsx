@@ -526,15 +526,15 @@ export const AdminBrokersPage = () => {
                   </div>
                   <div>
                     <label className="block text-[11px] font-semibold text-navy-950 mb-1">
-                      {editingBroker?.has_login ? 'New 4-Digit PIN' : '4-Digit Security PIN'}
+                      {editingBroker?.has_login ? 'New 6-Digit PIN' : '6-Digit Security PIN'}
                     </label>
                     <input
                       type="text"
                       inputMode="numeric"
-                      maxLength={4}
+                      maxLength={6}
                       value={loginPin}
-                      onChange={(e) => setLoginPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                      placeholder={editingBroker?.has_login ? 'Keep existing' : 'e.g. 1234'}
+                      onChange={(e) => setLoginPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      placeholder={editingBroker?.has_login ? 'Keep existing' : 'e.g. 123456'}
                       className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:border-finblue-500"
                     />
                   </div>

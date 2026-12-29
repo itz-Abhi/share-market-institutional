@@ -171,7 +171,7 @@ function generateStrongPassword() {
 }
 
 function generatePin() {
-  return String(Math.floor(1000 + Math.random() * 9000));
+  return String(Math.floor(100000 + Math.random() * 900000));
 }
 
 const inputClass =
@@ -480,8 +480,8 @@ export const AdminOpenDematModal = ({ onClose, onSuccess }) => {
         setErrorMsg('New Password and Confirm Password do not match.');
         return false;
       }
-      if (!/^\d{4}$/.test(securityPin)) {
-        setErrorMsg('Security PIN must be exactly 4 digits.');
+      if (!/^\d{6}$/.test(securityPin)) {
+        setErrorMsg('Security PIN must be exactly 6 digits.');
         return false;
       }
       if (securityPin !== confirmSecurityPin) {
@@ -1192,7 +1192,7 @@ export const AdminOpenDematModal = ({ onClose, onSuccess }) => {
               {step === 4 && (
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-navy-950">Set Client Password &amp; 4-Digit Security PIN</span>
+                    <span className="text-xs font-semibold text-navy-950">Set Client Password &amp; 6-Digit Security PIN</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -1292,13 +1292,13 @@ export const AdminOpenDematModal = ({ onClose, onSuccess }) => {
                     <PinInput
                       value={securityPin}
                       onChange={setSecurityPin}
-                      label="Create 4-Digit Security PIN *"
+                      label="Create 6-Digit Security PIN *"
                       idPrefix="admin-create-pin"
                     />
                     <PinInput
                       value={confirmSecurityPin}
                       onChange={setConfirmSecurityPin}
-                      label="Confirm 4-Digit PIN *"
+                      label="Confirm 6-Digit PIN *"
                       idPrefix="admin-confirm-pin"
                     />
                   </div>
@@ -1377,7 +1377,7 @@ export const AdminOpenDematModal = ({ onClose, onSuccess }) => {
                     <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 flex justify-between gap-2">
                       <div>
                         <p className="text-[10px] font-bold uppercase text-slate-400">Security</p>
-                        <p className="font-semibold text-navy-950 mt-0.5">Password &amp; 4-Digit PIN Configured</p>
+                        <p className="font-semibold text-navy-950 mt-0.5">Password &amp; 6-Digit PIN Configured</p>
                         <p className="text-slate-600">{mustChangePassword ? 'Force password change on 1st login' : 'Direct login enabled'}</p>
                       </div>
                       <button type="button" onClick={() => setStep(4)} className="text-finblue-600 hover:underline self-start inline-flex items-center gap-1 text-[11px] font-semibold">

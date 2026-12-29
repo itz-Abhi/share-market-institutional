@@ -16,13 +16,13 @@ async function upsertBrokerLoginUser({ existingUserId, broker_code, broker_name,
   const hasPassword = Boolean(password && String(password).trim());
   const hasPin = Boolean(security_pin && String(security_pin).trim());
 
-  // Creating a brand-new login requires email + password + 4-digit PIN
+  // Creating a brand-new login requires email + password + 6-digit PIN
   if (!existingUserId) {
     if (!cleanEmail && !hasPassword && !hasPin) {
       return { userId: null, email: null };
     }
     if (!cleanEmail || !hasPassword || !hasPin) {
-      const err = new Error('To create Broker login credentials, Email, Password, and 4-digit Security PIN are all required.');
+      const err = new Error('To create Broker login credentials, Email, Password, and 6-digit Security PIN are all required.');
       err.statusCode = 422;
       throw err;
     }

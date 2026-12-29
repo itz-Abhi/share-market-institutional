@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { KeyRound, Eye, EyeOff } from 'lucide-react';
 
 /**
- * Reusable 4-digit numeric Security PIN input with auto-advance,
+ * Reusable 6-digit numeric Security PIN input with auto-advance,
  * backspace navigation, paste support, and show/hide toggle.
  */
 export const PinInput = ({
