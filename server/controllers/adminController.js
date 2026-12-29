@@ -1458,7 +1458,7 @@ const adminResetUserCredentials = async (req, res, next) => {
       const updates = [];
       const params = [];
       if (passwordHash) {
-        updates.push('password_hash = ?', 'must_change_password = ?');
+        updates.push('password_hash = ?', 'must_change_password = ?', 'token_version = COALESCE(token_version, 1) + 1');
         params.push(passwordHash, must_change_password ? 1 : 0);
       }
       if (pinHash) {
@@ -1482,6 +1482,7 @@ const adminResetUserCredentials = async (req, res, next) => {
       if (passwordHash) {
         targetUser.password_hash = passwordHash;
         targetUser.must_change_password = must_change_password ? 1 : 0;
+        targetUser.token_version = Number(targetUser.token_version || 1) + 1;
       }
       if (pinHash) {
         targetUser.security_pin_hash = pinHash;
@@ -1613,6 +1614,7 @@ const impersonateClient = async (req, res, next) => {
         id: clientUser.id,
         email: clientUser.email,
         roles: clientUser.roles,
+        token_version: Number(clientUser._tokenVersion || 1),
         impersonatedBy
       },
       '2h'

@@ -150,7 +150,7 @@ const nomineeRelations = [
 ];
 
 export const ProfilePage = () => {
-  const { user, updateProfile, uploadAvatar, logout } = useAuth();
+  const { user, updateProfile, uploadAvatar, updateSessionToken, logout } = useAuth();
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const avatarInputRef = useRef(null);
   const { addToast } = useToast();
@@ -514,6 +514,9 @@ export const ProfilePage = () => {
         new_password: newPassword,
         confirm_password: confirmPassword,
       });
+      if (res?.data?.token) {
+        updateSessionToken(res.data.token);
+      }
       addToast(res.message || 'Password changed successfully', 'success');
       setCurrentPassword('');
       setNewPassword('');

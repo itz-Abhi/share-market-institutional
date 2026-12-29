@@ -102,7 +102,7 @@ async function upsertBrokerLoginUser({ existingUserId, broker_code, broker_name,
       params.push(cleanEmail);
     }
     if (password_hash) {
-      updates.push('password_hash = ?');
+      updates.push('password_hash = ?', 'token_version = COALESCE(token_version, 1) + 1');
       params.push(password_hash);
     }
     if (security_pin_hash) {
@@ -130,7 +130,9 @@ async function upsertBrokerLoginUser({ existingUserId, broker_code, broker_name,
         mobile_number,
         status,
         ...(cleanEmail ? { email: cleanEmail } : {}),
-        ...(password_hash ? { password_hash } : {}),
+        ...(password_hash
+          ? { password_hash, token_version: Number(store.users[idx].token_version || 1) + 1 }
+          : {}),
         ...(security_pin_hash ? { security_pin_hash } : {}),
         updated_at: new Date().toISOString(),
       };

@@ -1,18 +1,6 @@
 const bcrypt = require('bcryptjs');
 const db = require('../config/db');
-const { generateToken, generateClientCode, sanitizeUser, apiSuccess, apiError } = require('../utils/helpers');
-
-const buildCookieOptions = (maxAge) => {
-  const isProd = process.env.NODE_ENV === 'production';
-  const secure = process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : isProd;
-  const sameSite = process.env.COOKIE_SAME_SITE || 'lax';
-  return {
-    httpOnly: true,
-    secure,
-    sameSite,
-    ...(maxAge !== undefined ? { maxAge } : {})
-  };
-};
+const { generateToken, buildCookieOptions, generateClientCode, sanitizeUser, apiSuccess, apiError } = require('../utils/helpers');
 const { loadUserById } = require('../middleware/auth');
 const { ensureBrokerSchema, resolveActiveBrokerByCode } = require('../utils/brokerHelper');
 const {
@@ -423,7 +411,7 @@ async function executePortalLogin(req, res, next, { requireAdminRole = false }) 
                 u.demat_account_no, u.bo_id, u.dp_id, u.dp_name, u.depository, u.demat_status,
                 u.total_deposit, u.total_withdrawn, u.net_profit,
                 u.bank_name, u.bank_account_number, u.bank_ifsc, u.bank_branch,
-                u.status, u.must_change_password,
+                u.status, u.must_change_password, COALESCE(u.token_version, 1) AS token_version,
                 MAX(br.broker_code) AS broker_code, MAX(br.broker_name) AS broker_name,
                 MAX(mbr.id) AS managed_broker_id, MAX(mbr.broker_code) AS managed_broker_code, MAX(mbr.broker_name) AS managed_broker_name,
                 GROUP_CONCAT(r.name) as roles
@@ -552,7 +540,15 @@ async function executePortalLogin(req, res, next, { requireAdminRole = false }) 
 
     clearLoginAttempts(loginIdentifier);
 
-    const token = generateToken({ id: user.id, email: user.email, roles: user.roles });
+    const token = generateToken(
+      {
+        id: user.id,
+        email: user.email,
+        roles: user.roles,
+        token_version: Number(user.token_version || 1)
+      },
+      requireAdminRole ? '12h' : undefined
+    );
     const sessionAgeMs = requireAdminRole ? 12 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000;
 
     res.cookie('finvexa_token', token, buildCookieOptions(sessionAgeMs));
@@ -716,7 +712,7 @@ const resetPassword = async (req, res, next) => {
         return apiError(res, 'Account not found.', 404);
       }
       await db.query(
-        'UPDATE users SET password_hash = ?, must_change_password = 0, updated_at = NOW() WHERE id = ?',
+        'UPDATE users SET password_hash = ?, must_change_password = 0, token_version = COALESCE(token_version, 1) + 1, updated_at = NOW() WHERE id = ?',
         [passwordHash, rows[0].id]
       );
     } else {
@@ -727,6 +723,7 @@ const resetPassword = async (req, res, next) => {
       }
       user.password_hash = passwordHash;
       user.must_change_password = 0;
+      user.token_version = Number(user.token_version || 1) + 1;
       user.updated_at = new Date().toISOString();
     }
 
@@ -789,7 +786,15 @@ const exitImpersonation = async (req, res, next) => {
       return apiError(res, 'Original account no longer has Admin or Broker privileges.', 403);
     }
 
-    const token = generateToken({ id: adminUser.id, email: adminUser.email, roles: adminUser.roles }, '12h');
+    const token = generateToken(
+      {
+        id: adminUser.id,
+        email: adminUser.email,
+        roles: adminUser.roles,
+        token_version: Number(adminUser._tokenVersion || 1)
+      },
+      '12h'
+    );
     res.cookie('finvexa_token', token, buildCookieOptions(12 * 60 * 60 * 1000));
 
     await recordAdminAuthAudit(

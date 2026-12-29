@@ -67,6 +67,9 @@ async function ensureBrokerSchema() {
   if (!(await hasColumn('users', 'avatar_url'))) {
     await db.query('ALTER TABLE users ADD COLUMN avatar_url VARCHAR(500) NULL AFTER email');
   }
+  if (!(await hasColumn('users', 'token_version'))) {
+    await db.query('ALTER TABLE users ADD COLUMN token_version INT NOT NULL DEFAULT 1 AFTER must_change_password');
+  }
 
   await db.query(
     `INSERT IGNORE INTO roles (name, description) VALUES ('BROKER', 'Partner Broker with scoped access to assigned clients')`

@@ -2,7 +2,7 @@ const bcrypt = require('bcryptjs');
 const fs = require('fs');
 const path = require('path');
 const db = require('../config/db');
-const { sanitizeUser, apiSuccess, apiError } = require('../utils/helpers');
+const { generateToken, buildCookieOptions, sanitizeUser, apiSuccess, apiError } = require('../utils/helpers');
 const { ensureBrokerSchema } = require('../utils/brokerHelper');
 
 const AVATARS_DIR = path.join(__dirname, '..', 'uploads', 'avatars');
@@ -288,19 +288,52 @@ const changePassword = async (req, res, next) => {
     }
 
     const newHash = await bcrypt.hash(new_password, 10);
+    let nextTokenVersion = Number(req.user._tokenVersion || 1) + 1;
 
     if (db.isMySQLConnected()) {
-      await db.query('UPDATE users SET password_hash = ?, must_change_password = 0 WHERE id = ?', [newHash, req.user.id]);
+      await db.query(
+        'UPDATE users SET password_hash = ?, must_change_password = 0, token_version = COALESCE(token_version, 1) + 1, updated_at = NOW() WHERE id = ?',
+        [newHash, req.user.id]
+      );
+      const versionRows = await db.query('SELECT COALESCE(token_version, 1) AS token_version FROM users WHERE id = ? LIMIT 1', [req.user.id]);
+      if (versionRows.length > 0) {
+        nextTokenVersion = Number(versionRows[0].token_version || nextTokenVersion);
+      }
     } else {
       const store = db.getFallbackStore();
       const user = store.users.find(u => u.id === req.user.id);
       if (user) {
         user.password_hash = newHash;
         user.must_change_password = 0;
+        user.token_version = Number(user.token_version || 1) + 1;
+        user.updated_at = new Date().toISOString();
+        nextTokenVersion = user.token_version;
       }
     }
 
-    return apiSuccess(res, 'Password changed successfully.');
+    const roles = Array.isArray(req.user.roles) ? req.user.roles : ['USER'];
+    const hasPanelRole = roles.includes('ADMIN') || roles.includes('BROKER');
+    const sessionAgeMs = req.impersonatedBy
+      ? 2 * 60 * 60 * 1000
+      : hasPanelRole
+      ? 12 * 60 * 60 * 1000
+      : 7 * 24 * 60 * 60 * 1000;
+    const tokenExpiry = req.impersonatedBy ? '2h' : hasPanelRole ? '12h' : undefined;
+
+    const token = generateToken(
+      {
+        id: req.user.id,
+        email: req.user.email,
+        roles,
+        token_version: nextTokenVersion,
+        ...(req.impersonatedBy ? { impersonatedBy: req.impersonatedBy } : {})
+      },
+      tokenExpiry
+    );
+
+    res.cookie('finvexa_token', token, buildCookieOptions(sessionAgeMs));
+
+    return apiSuccess(res, 'Password changed successfully.', { token });
   } catch (err) {
     next(err);
   }

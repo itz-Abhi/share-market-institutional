@@ -41,14 +41,18 @@ export const AuthProvider = ({ children }) => {
     fetchCurrentUser();
   }, []);
 
+  const updateSessionToken = (token) => {
+    if (token) {
+      localStorage.setItem('finvexa_token', token);
+    }
+  };
+
   const applySessionResponse = (res, fallbackMsg) => {
     if (res.success && res.data?.user) {
       setUser(res.data.user);
       setImpersonatedBy(res.data.impersonatedBy || null);
       setBlockedAccount(null);
-      if (res.data.token) {
-        localStorage.setItem('finvexa_token', res.data.token);
-      }
+      updateSessionToken(res.data.token);
       return res.data.user;
     }
     throw new Error(res.message || fallbackMsg);
@@ -139,6 +143,7 @@ export const AuthProvider = ({ children }) => {
         logout,
         updateProfile,
         uploadAvatar,
+        updateSessionToken,
         refreshSession: fetchCurrentUser,
         isAdmin,
         isSuperAdmin,

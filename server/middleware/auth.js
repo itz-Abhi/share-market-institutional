@@ -17,7 +17,7 @@ async function loadUserById(userId) {
               u.demat_account_no, u.bo_id, u.dp_id, u.dp_name, u.depository, u.demat_status,
               u.total_deposit, u.total_withdrawn, u.net_profit,
               u.bank_name, u.bank_account_number, u.bank_ifsc, u.bank_branch,
-              u.status, u.must_change_password,
+              u.status, u.must_change_password, COALESCE(u.token_version, 1) AS token_version,
               MAX(br.broker_code) AS broker_code, MAX(br.broker_name) AS broker_name,
               MAX(mbr.id) AS managed_broker_id, MAX(mbr.broker_code) AS managed_broker_code, MAX(mbr.broker_name) AS managed_broker_name,
               GROUP_CONCAT(r.name) as roles
@@ -30,7 +30,13 @@ async function loadUserById(userId) {
        GROUP BY u.id`,
       [userId]
     );
-    return rows && rows.length > 0 ? sanitizeUser(rows[0]) : null;
+    if (!rows || rows.length === 0) return null;
+    const sanitized = sanitizeUser(rows[0]);
+    Object.defineProperty(sanitized, '_tokenVersion', {
+      value: Number(rows[0].token_version || 1),
+      enumerable: false
+    });
+    return sanitized;
   }
 
   const store = db.getFallbackStore();
@@ -39,7 +45,7 @@ async function loadUserById(userId) {
   const brokers = Array.isArray(store.broker_references) ? store.broker_references : [];
   const assignedBroker = found.broker_id ? brokers.find(b => b.id === Number(found.broker_id)) : null;
   const managedBroker = brokers.find(b => Number(b.user_id) === Number(found.id)) || null;
-  return sanitizeUser({
+  const sanitized = sanitizeUser({
     ...found,
     broker_code: assignedBroker?.broker_code || null,
     broker_name: assignedBroker?.broker_name || null,
@@ -47,6 +53,11 @@ async function loadUserById(userId) {
     managed_broker_code: managedBroker?.broker_code || null,
     managed_broker_name: managedBroker?.broker_name || null,
   });
+  Object.defineProperty(sanitized, '_tokenVersion', {
+    value: Number(found.token_version || 1),
+    enumerable: false
+  });
+  return sanitized;
 }
 
 /**
@@ -77,6 +88,15 @@ const requireAuth = async (req, res, next) => {
       return res.status(401).json({
         success: false,
         message: 'Account not found or has been deactivated.'
+      });
+    }
+
+    const tokenVersion = Number(decoded.token_version || 1);
+    const currentVersion = Number(user._tokenVersion || 1);
+    if (tokenVersion !== currentVersion) {
+      return res.status(401).json({
+        success: false,
+        message: 'Your session has expired because your password was changed. Please log in again.'
       });
     }
 
@@ -126,10 +146,12 @@ const optionalAuth = async (req, res, next) => {
     if (token) {
       const decoded = jwt.verify(token, process.env.JWT_SECRET || 'finvexa_dev_secret_2026');
       const user = await loadUserById(decoded.id);
-      if (user && user.status === 'ACTIVE') {
+      const tokenVersion = Number(decoded.token_version || 1);
+      const currentVersion = Number(user?._tokenVersion || 1);
+      if (user && tokenVersion === currentVersion && user.status === 'ACTIVE') {
         req.user = user;
         req.impersonatedBy = decoded.impersonatedBy || null;
-      } else if (user && user.status !== 'ACTIVE') {
+      } else if (user && tokenVersion === currentVersion && user.status !== 'ACTIVE') {
         req.blockedUser = {
           id: user.id,
           full_name: user.full_name,

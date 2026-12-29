@@ -142,8 +142,24 @@ const apiError = (res, message = 'An error occurred', statusCode = 400, errors =
   });
 };
 
+/**
+ * Build standard HttpOnly cookie options for finvexa_token
+ */
+const buildCookieOptions = (maxAge) => {
+  const isProd = process.env.NODE_ENV === 'production';
+  const secure = process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : isProd;
+  const sameSite = process.env.COOKIE_SAME_SITE || 'lax';
+  return {
+    httpOnly: true,
+    secure,
+    sameSite,
+    ...(maxAge !== undefined ? { maxAge } : {})
+  };
+};
+
 module.exports = {
   generateToken,
+  buildCookieOptions,
   generateEnquiryReference,
   generateClientCode,
   sanitizeUser,

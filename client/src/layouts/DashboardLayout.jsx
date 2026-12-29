@@ -29,7 +29,7 @@ const pageMetaByPath = {
 };
 
 export const DashboardLayout = () => {
-  const { user, impersonatedBy, exitImpersonation, logout, isAdmin, refreshSession } = useAuth();
+  const { user, impersonatedBy, exitImpersonation, logout, isAdmin, updateSessionToken, refreshSession } = useAuth();
   const { addToast } = useToast();
   const [exitingImpersonation, setExitingImpersonation] = useState(false);
   const [tempCurrentPwd, setTempCurrentPwd] = useState('');
@@ -52,6 +52,9 @@ export const DashboardLayout = () => {
         confirm_password: tempConfirmPwd
       });
       if (res.success) {
+        if (res?.data?.token) {
+          updateSessionToken(res.data.token);
+        }
         addToast('Password updated successfully!', 'success');
         setTempCurrentPwd('');
         setTempNewPwd('');
