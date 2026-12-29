@@ -1,0 +1,342 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #E8EDF5;
+    color: #0F172A;
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #E8EDF5;
+    color: #0F172A;
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+/* Admin Panel Standard Poppins Typography & Structural Tokens */
+.admin-panel {
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.005em;
+}
+
+.admin-panel input,
+.admin-panel select,
+.admin-panel textarea,
+.admin-panel button {
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+}
+
+.admin-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
+}
+
+.admin-input {
+  background-color: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.625rem;
+  color: #0F172A;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-input:focus {
+  background-color: #FFFFFF;
+  border-color: #2563EB;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  outline: none;
+}
+
+/* Mobile WebView / iOS App Standard: prevent browser zoom on input focus */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Smooth momentum touch scrolling in WebView containers */
+.touch-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Polished standard scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #E2E8F0;
+}
+::-webkit-scrollbar-thumb {
+  background: #94A3B8;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2563EB;
+}
+
+/* Standard balanced floating dock */
+.standard-dock {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid #CBD5E1;
+  box-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+}
+
+.standard-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05);
+  transition: all 0.2s ease-in-out;
+}
+
+.standard-card:hover {
+  border-color: #94A3B8;
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
+}
+
+/* Architectural coordinate grid for form & portal backgrounds */
+.fintech-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(15, 29, 56, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 29, 56, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Smooth 60fps infinite horizontal market ticker */
+@keyframes finvexaTicker {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-ticker {
+  display: flex;
+  width: max-content;
+  animation: finvexaTicker 38s linear infinite;
+  will-change: transform;
+}
+
+.animate-ticker:hover,
+.animate-ticker:active {
+  animation-play-state: paused;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.fintech-dot-matrix {
+  background-image: radial-gradient(rgba(37, 99, 235, 0.22) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* User-Side Scoped Dark Mode Palette (applied only inside DashboardLayout .dark) */
+.dark {
+  background-color: #070E1D;
+  color: #F1F5F9;
+}
+
+.dark .bg-\[\#E8EDF5\],
+.dark .bg-\[\#F8FAFC\] {
+  background-color: #070E1D !important;
+}
+
+.dark .bg-white,
+.dark [class*="bg-white/"] {
+  background-color: #0F172A !important;
+}
+
+/* Keep company logo backing white so dark corporate marks stay visible */
+.dark img.bg-white {
+  background-color: #FFFFFF !important;
+}
+
+.dark .bg-slate-50,
+.dark .bg-slate-100,
+.dark .bg-slate-200,
+.dark [class*="bg-slate-50/"],
+.dark [class*="bg-slate-100/"],
+.dark [class*="bg-slate-200/"],
+.dark .hover\:bg-slate-50:hover,
+.dark .hover\:bg-slate-100:hover,
+.dark .hover\:bg-slate-100\/90:hover,
+.dark .hover\:bg-slate-200:hover {
+  background-color: #1E293B !important;
+}
+
+/* Light pastel gradients (e.g. Featured Offer banner) */
+.dark [class*="from-blue-50"],
+.dark [class*="from-indigo-50"],
+.dark [class*="from-slate-50"],
+.dark [class*="from-emerald-50"] {
+  background-image: linear-gradient(to right, rgba(30, 58, 138, 0.35), rgba(15, 23, 42, 0.95)) !important;
+  border-color: rgba(59, 130, 246, 0.25) !important;
+}
+
+.dark .bg-navy-950 {
+  background-color: #2563EB !important;
+}
+
+.dark .bg-emerald-50,
+.dark .bg-emerald-100,
+.dark [class*="bg-emerald-50/"] {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+
+.dark .bg-rose-50,
+.dark .bg-rose-100,
+.dark [class*="bg-rose-50/"] {
+  background-color: rgba(244, 63, 94, 0.14) !important;
+}
+
+.dark .bg-blue-50,
+.dark .bg-blue-100,
+.dark .bg-indigo-50,
+.dark [class*="bg-blue-50/"],
+.dark [class*="bg-indigo-50/"] {
+  background-color: rgba(59, 130, 246, 0.16) !important;
+}
+
+.dark .bg-amber-50,
+.dark .bg-amber-100,
+.dark [class*="bg-amber-50/"] {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+}
+
+.dark .text-navy-950,
+.dark .text-slate-900,
+.dark .text-slate-800,
+.dark .text-slate-700 {
+  color: #F1F5F9 !important;
+}
+
+.dark .text-slate-600,
+.dark .text-slate-500 {
+  color: #94A3B8 !important;
+}
+
+.dark .text-emerald-700,
+.dark .text-emerald-800,
+.dark .text-emerald-900,
+.dark .text-emerald-950 {
+  color: #6EE7B7 !important;
+}
+
+.dark .text-rose-700,
+.dark .text-rose-800,
+.dark .text-rose-900 {
+  color: #FDA4AF !important;
+}
+
+.dark .text-amber-700,
+.dark .text-amber-800,
+.dark .text-amber-900 {
+  color: #FCD34D !important;
+}
+
+.dark .text-finblue-700,
+.dark .text-blue-900,
+.dark .text-blue-950 {
+  color: #93C5FD !important;
+}
+
+.dark .border-slate-100,
+.dark .border-slate-200,
+.dark .border-slate-200\/70,
+.dark .border-slate-200\/80,
+.dark .border-slate-200\/90,
+.dark .border-emerald-100,
+.dark .border-emerald-200,
+.dark [class*="border-emerald-200/"],
+.dark .border-amber-200,
+.dark [class*="border-amber-200/"],
+.dark .border-blue-100,
+.dark .border-blue-200,
+.dark [class*="border-blue-200/"],
+.dark [class*="border-rose-200/"],
+.dark .border-indigo-100,
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1E293B !important;
+}
+
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #0F172A;
+  color: #F1F5F9;
+  border-color: #334155;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #0F172A;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+/* Ensure TradingView external embed widgets & iframes always fill full container width on mobile */
+.tradingview-widget-container,
+.tradingview-widget-container__widget,
+.tradingview-widget-container iframe {
+  width: 100% !important;
+  max-width: 100% !important;
+  display: block;
+}
+
+/* Broker-only screen capture & print deterrence */
+.broker-protected {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.broker-protected input,
+.broker-protected textarea,
+.broker-protected select {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+@media print {
+  .broker-protected {
+    display: none !important;
+  }
+  body:has(.broker-protected)::after {
+    content: "Printing and PDF export are disabled in the Broker Panel.";
+    display: block;
+    padding: 2rem;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    color: #0f172a;
+  }
+}
+
+

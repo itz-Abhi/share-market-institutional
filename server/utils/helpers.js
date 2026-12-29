@@ -1,0 +1,152 @@
+const jwt = require('jsonwebtoken');
+
+/**
+ * Generate secure JWT token
+ */
+const generateToken = (payload, expiresIn) => {
+  return jwt.sign(payload, process.env.JWT_SECRET || 'finvexa_dev_secret_2026', {
+    expiresIn: expiresIn || process.env.JWT_EXPIRES_IN || '7d'
+  });
+};
+
+/**
+ * Generate unique human-readable enquiry reference ID
+ * Example: ENQ-202611-9482
+ */
+const generateEnquiryReference = () => {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const random = Math.floor(1000 + Math.random() * 9000);
+  return `ENQ-${year}${month}-${random}`;
+};
+
+/**
+ * Generate consistent investor client code (e.g. FNV-1002)
+ */
+const generateClientCode = (userId) => {
+  const num = Number(userId) || 0;
+  return `FNV-${String(1000 + num).padStart(4, '0')}`;
+};
+
+/**
+ * Shape safe client user payload (strips password & PIN hashes)
+ */
+const sanitizeUser = (row) => {
+  if (!row) return null;
+  const roles = Array.isArray(row.roles)
+    ? row.roles
+    : row.roles
+    ? String(row.roles).split(',')
+    : ['USER'];
+
+  let parsedNominees = [];
+  if (Array.isArray(row.nominees)) {
+    parsedNominees = row.nominees;
+  } else if (typeof row.nominees === 'string' && row.nominees.trim()) {
+    try {
+      const parsed = JSON.parse(row.nominees);
+      if (Array.isArray(parsed)) parsedNominees = parsed;
+    } catch {
+      parsedNominees = [];
+    }
+  }
+
+  let parsedDocs = null;
+  try {
+    if (typeof row.kyc_documents === 'string' && row.kyc_documents.trim()) {
+      parsedDocs = JSON.parse(row.kyc_documents);
+    } else if (row.kyc_documents && typeof row.kyc_documents === 'object') {
+      parsedDocs = row.kyc_documents;
+    }
+  } catch {
+    parsedDocs = null;
+  }
+
+  const rawAadhaarDigits = String(row.aadhaar_number || '').replace(/\D/g, '');
+  const maskedAadhaar = rawAadhaarDigits.length === 12
+    ? `XXXX XXXX ${rawAadhaarDigits.slice(8)}`
+    : (row.aadhaar_number || '');
+
+  return {
+    id: row.id,
+    full_name: row.full_name,
+    client_code: row.client_code || generateClientCode(row.id),
+    email: row.email,
+    avatar_url: row.avatar_url || null,
+    email_verified: !!row.email_verified,
+    mobile_number: row.mobile_number,
+    address: row.address || '',
+    city: row.city || '',
+    state: row.state || '',
+    pincode: row.pincode || '',
+    gender: row.gender || '',
+    date_of_birth: row.date_of_birth ? String(row.date_of_birth).slice(0, 10) : '',
+    pan_number: row.pan_number || '',
+    aadhaar_number: maskedAadhaar,
+    total_deposit: Number(row.total_deposit || 0),
+    total_withdrawn: Number(row.total_withdrawn || 0),
+    net_profit: Number(row.net_profit || 0),
+    banking_details: {
+      bank_name: row.bank_name || '',
+      account_number: row.bank_account_number || '',
+      ifsc_code: row.bank_ifsc || '',
+      branch_name: row.bank_branch || '',
+    },
+    income_details: {
+      annual_income: row.income_range || '',
+      occupation: row.occupation || '',
+      source_of_income: row.source_of_income || '',
+      trading_experience: row.trading_experience || '',
+    },
+    kyc_documents: parsedDocs,
+    demat_details: {
+      demat_account_no: row.demat_account_no || '',
+      bo_id: row.bo_id || '',
+      dp_id: row.dp_id || '',
+      dp_name: row.dp_name || '',
+      depository: row.depository || 'CDSL',
+      demat_status: row.demat_status || (row.demat_account_no ? 'Active (Partner Linked)' : 'Not Linked'),
+    },
+    nominees: parsedNominees,
+    status: row.status || 'ACTIVE',
+    roles,
+    must_change_password: !!row.must_change_password,
+    broker_id: row.broker_id ? Number(row.broker_id) : null,
+    broker_code: row.broker_code || null,
+    broker_name: row.broker_name || null,
+    managed_broker_id: row.managed_broker_id ? Number(row.managed_broker_id) : null,
+    managed_broker_code: row.managed_broker_code || null,
+    managed_broker_name: row.managed_broker_name || null,
+  };
+};
+
+/**
+ * Format standard response
+ */
+const apiSuccess = (res, message = 'Success', data = {}, statusCode = 200) => {
+  return res.status(statusCode).json({
+    success: true,
+    message,
+    data,
+    timestamp: new Date().toISOString()
+  });
+};
+
+const apiError = (res, message = 'An error occurred', statusCode = 400, errors = null) => {
+  return res.status(statusCode).json({
+    success: false,
+    message,
+    errors,
+    timestamp: new Date().toISOString()
+  });
+};
+
+module.exports = {
+  generateToken,
+  generateEnquiryReference,
+  generateClientCode,
+  sanitizeUser,
+  apiSuccess,
+  apiError
+};

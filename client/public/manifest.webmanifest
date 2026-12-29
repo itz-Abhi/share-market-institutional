@@ -1,0 +1,17 @@
+{
+  "name": "GrowSmart",
+  "short_name": "GrowSmart",
+  "description": "GrowSmart - Smarter Investing. Better Future.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070D1B",
+  "theme_color": "#0F172A",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
