@@ -1562,6 +1562,7 @@ const getKycDocument = async (req, res, next) => {
     const fileMeta = resolveSafeKycDoc(userRow, docKey);
     res.setHeader('Content-Type', fileMeta.mimeType);
     res.setHeader('Content-Disposition', `inline; filename="${fileMeta.fileName}"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     return res.sendFile(fileMeta.absolutePath);
   } catch (err) {
     if (err.statusCode) {

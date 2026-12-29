@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const jwt = require('jsonwebtoken');
 const { sendOtpEmail } = require('./emailService');
+const { detectValidImageFormat, isValidPdfBuffer } = require('../utils/helpers');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'finvexa_dev_secret_2026';
 
@@ -341,7 +342,7 @@ function processAndSaveKycDocuments(clientCode, rawDocs) {
       continue;
     }
 
-    const match = /^data:([A-Za-z0-9/+.-]+);base64,([A-Za-z0-9+/=]+)$/.exec(String(item.dataUrl).trim());
+    const match = /^data:([A-Za-z0-9/+.-]+);base64,([A-Za-z0-9+/=\s]+)$/.exec(String(item.dataUrl).trim());
     if (!match) {
       const err = new Error(`Invalid file encoding for ${rules.label}. Please upload a valid JPG, PNG, WEBP, or PDF.`);
       err.statusCode = 422;
@@ -362,11 +363,32 @@ function processAndSaveKycDocuments(clientCode, rawDocs) {
       throw err;
     }
 
-    const fileBuffer = Buffer.from(match[2], 'base64');
+    const cleanBase64 = match[2].replace(/\s+/g, '');
+    const fileBuffer = Buffer.from(cleanBase64, 'base64');
     if (fileBuffer.length === 0 || fileBuffer.length > MAX_DOC_BYTES) {
       const err = new Error(`${rules.label} exceeds the maximum 2 MB file size limit.`);
       err.statusCode = 422;
       throw err;
+    }
+
+    if (ext === 'pdf') {
+      if (!isValidPdfBuffer(fileBuffer)) {
+        const err = new Error(`Invalid or corrupted PDF file for ${rules.label}. Please upload a genuine PDF document.`);
+        err.statusCode = 422;
+        throw err;
+      }
+    } else {
+      const detectedExt = detectValidImageFormat(fileBuffer);
+      if (!detectedExt) {
+        const err = new Error(`Invalid or corrupted image file for ${rules.label}. Only genuine JPG, PNG, or WEBP images are allowed.`);
+        err.statusCode = 422;
+        throw err;
+      }
+      if (detectedExt !== ext) {
+        const err = new Error(`File content for ${rules.label} does not match its declared format (${mimeType}).`);
+        err.statusCode = 422;
+        throw err;
+      }
     }
 
     const safeOriginalName = String(item.fileName || `${docKey}.${ext}`)

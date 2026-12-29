@@ -295,6 +295,11 @@ export const ProfilePage = () => {
   }, [user]);
 
   const isPanValid = !panNumber || isValidPan(panNumber);
+  const isPanLocked = Boolean(
+    user?.pan_number &&
+    (user?.kyc_documents?.pan_card ||
+      /^(Active|Verified|Approved|KYC Submitted|Pending Verification)/i.test(String(user?.demat_status || '')))
+  );
   const totalAllocation = nominees.reduce((sum, n) => sum + (Number(n.allocation_percent) || 0), 0);
   const remainingShare = Math.max(0, 100 - totalAllocation);
 
@@ -1126,19 +1131,27 @@ export const ProfilePage = () => {
                     type="text"
                     maxLength={10}
                     value={panNumber}
-                    onChange={(e) => setPanNumber(sanitizePan(e.target.value))}
+                    disabled={isPanLocked}
+                    readOnly={isPanLocked}
+                    onChange={(e) => {
+                      if (!isPanLocked) setPanNumber(sanitizePan(e.target.value));
+                    }}
                     placeholder="e.g. ABCDE1234F"
-                    className={`w-full pl-9 pr-3 py-2 rounded-lg border bg-slate-50/70 text-sm font-bold uppercase tabular-nums focus:bg-white focus:ring-2 focus:outline-none ${
-                      panNumber && !isPanValid
-                        ? 'border-rose-300 focus:ring-rose-500'
-                        : 'border-slate-200 focus:ring-finblue-500'
+                    className={`w-full pl-9 pr-3 py-2 rounded-lg border text-sm font-bold uppercase tabular-nums focus:outline-none ${
+                      isPanLocked
+                        ? 'bg-slate-100 border-slate-200 text-slate-600 cursor-not-allowed'
+                        : panNumber && !isPanValid
+                        ? 'bg-slate-50/70 border-rose-300 focus:bg-white focus:ring-2 focus:ring-rose-500'
+                        : 'bg-slate-50/70 border-slate-200 focus:bg-white focus:ring-2 focus:ring-finblue-500'
                     }`}
                   />
                 </div>
                 <p className={`text-[10px] font-semibold mt-1 ${
-                  panNumber && !isPanValid ? 'text-rose-600' : 'text-slate-400'
+                  isPanLocked ? 'text-slate-500' : panNumber && !isPanValid ? 'text-rose-600' : 'text-slate-400'
                 }`}>
-                  Format: 5 letters • 4 digits • 1 letter
+                  {isPanLocked
+                    ? 'Locked after KYC submission. Contact Support to request a PAN update.'
+                    : 'Format: 5 letters • 4 digits • 1 letter'}
                 </p>
               </div>
             </div>
