@@ -58,7 +58,23 @@ const updateProfile = async (req, res, next) => {
 
     const nextAddress = address !== undefined ? String(address).trim() : (req.user.address || '');
     const nextDob = date_of_birth !== undefined ? String(date_of_birth).trim() : (req.user.date_of_birth || '');
-    const nextPan = pan_number !== undefined ? String(pan_number).trim().toUpperCase() : (req.user.pan_number || '');
+    const existingPan = String(req.user.pan_number || '').trim().toUpperCase();
+    const isPanLocked = Boolean(
+      existingPan &&
+      (req.user.kyc_documents?.pan_card ||
+        /^(Active|Verified|Approved|KYC Submitted|Pending Verification)/i.test(String(req.user.demat_status || '')))
+    );
+    const requestedPan = pan_number !== undefined ? String(pan_number).trim().toUpperCase() : existingPan;
+
+    if (isPanLocked && pan_number !== undefined && requestedPan !== existingPan) {
+      return apiError(
+        res,
+        'PAN number cannot be changed after KYC submission. Please contact Support or Admin to request a PAN update.',
+        403
+      );
+    }
+
+    const nextPan = isPanLocked ? existingPan : requestedPan;
 
     if (nextPan && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(nextPan)) {
       return apiError(res, 'PAN must follow standard 10-character format (e.g. ABCDE1234F).', 422);
