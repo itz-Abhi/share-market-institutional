@@ -76,7 +76,7 @@ async function run() {
         broker_code: 'BRK-201',
         broker_name: 'Alpha Desk',
         mobile_number: '9876501201',
-        email: 'broker201@finvexa.test',
+        email: 'broker201@growsmart.test',
         password: 'Broker@2026!',
         security_pin: '432100',
         is_active: true,
@@ -93,7 +93,7 @@ async function run() {
         broker_code: 'BRK-202',
         broker_name: 'Beta Desk',
         mobile_number: '9876501202',
-        email: 'broker202@finvexa.test',
+        email: 'broker202@growsmart.test',
         password: 'Broker@2026!',
         security_pin: '567800',
         is_active: true,
@@ -113,7 +113,7 @@ async function run() {
 
     // 4. Broker A logs in via /api/auth/admin-login (same Admin Panel)
     const loginA = await request('POST', '/api/auth/admin-login', {
-      email: 'broker201@finvexa.test',
+      email: 'broker201@growsmart.test',
       password: 'Broker@2026!',
       security_pin: '432100',
     });
@@ -127,7 +127,7 @@ async function run() {
 
     // 5. Broker A blocked from public investor login & Super-Admin-only endpoints
     const publicLoginA = await request('POST', '/api/auth/login', {
-      email: 'broker201@finvexa.test',
+      email: 'broker201@growsmart.test',
       password: 'Broker@2026!',
       security_pin: '432100',
     });
@@ -153,7 +153,7 @@ async function run() {
 
     // 7. Broker B logs in and sees 0 clients + gets 403 trying to access Demo Investor (id: 2)
     const loginB = await request('POST', '/api/auth/admin-login', {
-      email: 'broker202@finvexa.test',
+      email: 'broker202@growsmart.test',
       password: 'Broker@2026!',
       security_pin: '567800',
     });

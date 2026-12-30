@@ -402,7 +402,7 @@ async function runTests() {
     assert(csvExport.status === 200 && csvExport.headers['content-type'].includes('text/csv'), 'Admin CSV export streams valid text/csv data');
 
     // 17. 5-Step Open Demat KYC Flow + Email OTP + 3-Attempt Login Rate Limit
-    const kycEmail = `kyc.${Date.now()}@finvexa.test`;
+    const kycEmail = `kyc.${Date.now()}@growsmart.test`;
     const sendOtpRes = await request('POST', '/api/auth/send-email-otp', { email: kycEmail });
     assert(sendOtpRes.status === 200 && /^\d{6}$/.test(sendOtpRes.body.data.devOtp), 'Email OTP dispatch returns 6-digit sandbox OTP');
 
@@ -449,7 +449,7 @@ async function runTests() {
         bank_proof: docStub('cheque.png')
       },
       password: 'GrowSmart@2026!',
-      confirm_password: 'Finvexa@2026!',
+      confirm_password: 'GrowSmart@2026!',
       security_pin: '454500',
       confirm_security_pin: '454500',
       terms_accepted: true

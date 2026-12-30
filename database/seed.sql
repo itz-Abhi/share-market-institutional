@@ -12,10 +12,10 @@ INSERT INTO roles (id, name, description) VALUES
 (3, 'BROKER', 'Partner Broker with scoped access to assigned clients')
 ON DUPLICATE KEY UPDATE description = VALUES(description);
 
--- SEED DEFAULT USERS (Password: Finvexa@2026! | Security PIN: 2026 - hashed with bcrypt 10 rounds)
+-- SEED DEFAULT USERS (Password: GrowSmart@2026! | Security PIN: 2026 - hashed with bcrypt 10 rounds)
 INSERT INTO users (id, client_code, full_name, email, mobile_number, password_hash, security_pin_hash, total_deposit, total_withdrawn, net_profit, bank_name, bank_account_number, bank_ifsc, bank_branch, address, date_of_birth, pan_number, income_range, occupation, nominees, demat_account_no, bo_id, dp_id, dp_name, depository, demat_status, status, must_change_password) VALUES
-(1, 'FNV-1001', 'FINVEXA Administrator', 'admin@finvexa.internal', '9876500001', '$2a$10$lmffhHWHDjSJDtw1ar7WkONhDoji9YR5/lW.JHIK6xlved18mwGFa', '$2a$10$zvnK5D3hjyz/kD2VinU1OOu39zgukL9SkvKawAv7xZfxVl/AYq6AG', 0.00, 0.00, 0.00, 'ICICI Bank Ltd.', '00040511229012', 'ICIC0000004', 'Nariman Point, Mumbai', 'BKC Corporate Desk, Mumbai, Maharashtra 400051', '1990-01-15', 'AAACF1234A', '₹25 Lakh – ₹1 Crore', 'Platform Administrator', '[]', '', '', '', '', 'CDSL', 'Not Linked', 'ACTIVE', FALSE),
-(2, 'FNV-1002', 'Demo Investor', 'investor@finvexa.demo', '9876500002', '$2a$10$lmffhHWHDjSJDtw1ar7WkONhDoji9YR5/lW.JHIK6xlved18mwGFa', '$2a$10$zvnK5D3hjyz/kD2VinU1OOu39zgukL9SkvKawAv7xZfxVl/AYq6AG', 250000.00, 45000.00, 38450.00, 'HDFC Bank Ltd.', '50100482914821', 'HDFC0000240', 'BKC Mumbai', '402, Crest Residency, Bandra West, Mumbai, Maharashtra 400050', '1994-08-15', 'ABCDE1234F', '₹10 Lakh – ₹25 Lakh', 'Salaried Professional', '[{"id":1,"full_name":"Priya Investor","relationship":"Spouse","date_of_birth":"1996-03-22","allocation_percent":100}]', '1208160048291042', '48291042', '12081600', 'Choice Equity Broking Pvt. Ltd.', 'CDSL', 'Active (Partner Linked)', 'ACTIVE', FALSE)
+(1, 'FNV-1001', 'GrowSmart Administrator', 'admin@growsmart.internal', '9876500001', '$2a$10$9hrO/HXKTArXQZ4r08fBcekliTpFtLg7QEPA2tW0B1ve7iHY.AT.y', '$2a$10$zvnK5D3hjyz/kD2VinU1OOu39zgukL9SkvKawAv7xZfxVl/AYq6AG', 0.00, 0.00, 0.00, 'ICICI Bank Ltd.', '00040511229012', 'ICIC0000004', 'Nariman Point, Mumbai', 'BKC Corporate Desk, Mumbai, Maharashtra 400051', '1990-01-15', 'AAACF1234A', '₹25 Lakh – ₹1 Crore', 'Platform Administrator', '[]', '', '', '', '', 'CDSL', 'Not Linked', 'ACTIVE', FALSE),
+(2, 'FNV-1002', 'Demo Investor', 'investor@growsmart.demo', '9876500002', '$2a$10$9hrO/HXKTArXQZ4r08fBcekliTpFtLg7QEPA2tW0B1ve7iHY.AT.y', '$2a$10$zvnK5D3hjyz/kD2VinU1OOu39zgukL9SkvKawAv7xZfxVl/AYq6AG', 250000.00, 45000.00, 38450.00, 'HDFC Bank Ltd.', '50100482914821', 'HDFC0000240', 'BKC Mumbai', '402, Crest Residency, Bandra West, Mumbai, Maharashtra 400050', '1994-08-15', 'ABCDE1234F', '₹10 Lakh – ₹25 Lakh', 'Salaried Professional', '[{"id":1,"full_name":"Priya Investor","relationship":"Spouse","date_of_birth":"1996-03-22","allocation_percent":100}]', '1208160048291042', '48291042', '12081600', 'Choice Equity Broking Pvt. Ltd.', 'CDSL', 'Active (Partner Linked)', 'ACTIVE', FALSE)
 ON DUPLICATE KEY UPDATE
   full_name = VALUES(full_name),
   client_code = VALUES(client_code),
@@ -50,8 +50,8 @@ ON DUPLICATE KEY UPDATE name = VALUES(name), current_price = VALUES(current_pric
 
 -- SEED SAMPLE ENQUIRIES
 INSERT INTO enquiries (id, reference_id, user_id, stock_id, enquiry_type, full_name, email, mobile_number, quantity, message, consent_given, status, created_at) VALUES
-(1, 'ENQ-202611-1001', 2, 1, 'BUY', 'Demo Investor', 'investor@finvexa.demo', '+91 98765 00002', 50, 'Interested in long-term accumulation of Reliance. Please have an authorized partner broker reach out.', TRUE, 'NEW', DATE_SUB(NOW(), INTERVAL 2 DAY)),
-(2, 'ENQ-202611-1002', 2, 3, 'BUY', 'Demo Investor', 'investor@finvexa.demo', '+91 98765 00002', 100, 'Seeking advisory enquiry for HDFC Bank equity tranche.', TRUE, 'CONTACTED', DATE_SUB(NOW(), INTERVAL 5 DAY)),
+(1, 'ENQ-202611-1001', 2, 1, 'BUY', 'Demo Investor', 'investor@growsmart.demo', '+91 98765 00002', 50, 'Interested in long-term accumulation of Reliance. Please have an authorized partner broker reach out.', TRUE, 'NEW', DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(2, 'ENQ-202611-1002', 2, 3, 'BUY', 'Demo Investor', 'investor@growsmart.demo', '+91 98765 00002', 100, 'Seeking advisory enquiry for HDFC Bank equity tranche.', TRUE, 'CONTACTED', DATE_SUB(NOW(), INTERVAL 5 DAY)),
 (3, 'ENQ-202611-1003', NULL, 2, 'SELL', 'Rajesh Sharma', 'rajesh.sharma@example.com', '+91 98111 22334', 25, 'Looking to reallocate IT exposure from TCS.', TRUE, 'CLOSED', DATE_SUB(NOW(), INTERVAL 10 DAY))
 ON DUPLICATE KEY UPDATE reference_id = VALUES(reference_id);
 

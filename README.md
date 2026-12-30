@@ -123,8 +123,8 @@ npm run dev
 
 | Role | Email | Password |
 |---|---|---|
-| **Administrator** | `admin@finvexa.internal` | `Finvexa@2026!` |
-| **Demo Investor** | `investor@finvexa.demo` | `Finvexa@2026!` |
+| **Administrator** | `admin@growsmart.internal` | `GrowSmart@2026!` |
+| **Demo Investor** | `investor@growsmart.demo` | `GrowSmart@2026!` |
 
 *(One-click demo login buttons are also provided directly on the Login page for immediate testing.)*
 
