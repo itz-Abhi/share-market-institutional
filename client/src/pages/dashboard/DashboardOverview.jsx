@@ -1051,7 +1051,7 @@ export const DashboardOverview = () => {
           </div>
           <p className="text-sm sm:text-lg font-extrabold text-navy-950 truncate">{user?.full_name || 'Investor'}</p>
           <p className="text-[11px] sm:text-xs font-bold text-finblue-600 tabular-nums truncate">
-            Code: {user?.client_code || 'FNV-1000'}
+            Code: {user?.client_code || 'GS-1000'}
           </p>
         </div>
 
@@ -1681,7 +1681,7 @@ export const DashboardOverview = () => {
             </div>
 
             {(() => {
-              const refCode = user?.client_code || 'FNV-CLIENT';
+              const refCode = user?.client_code || 'GS-CLIENT';
               const refLink = `${window.location.origin}/register?ref=${encodeURIComponent(refCode)}`;
               const copyValue = async (text, field, label) => {
                 try {

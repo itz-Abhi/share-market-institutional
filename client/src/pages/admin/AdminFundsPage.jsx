@@ -50,7 +50,7 @@ const FINANCE_TABS = [
 
 const DEFAULT_ADMIN_PAYMENT_CONFIG = {
   upi: {
-    upi_id: 'finvexa.pay@icici',
+    upi_id: 'growsmart.pay@icici',
     payee_name: 'GrowSmart Capital Services',
     qr_note: 'Scan with any UPI app (GPay, PhonePe, Paytm, BHIM)',
     qr_mode: 'DYNAMIC',
@@ -383,7 +383,7 @@ export const AdminFundsPage = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `finvexa-transactions-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `growsmart-transactions-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     addToast('Transaction history CSV exported', 'success');

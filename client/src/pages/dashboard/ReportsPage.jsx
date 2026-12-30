@@ -363,7 +363,7 @@ export const ReportsPage = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `finvexa-${filePrefix}-${user?.client_code || 'client'}.csv`;
+    link.download = `growsmart-${filePrefix}-${user?.client_code || 'client'}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -430,7 +430,7 @@ export const ReportsPage = () => {
           <div style="border-bottom: 2px solid #0B1528; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
             <div>
               <h1 style="font-size: 18px; font-weight: 800; color: #0B1528; margin: 0;">GrowSmart — ${tabMeta?.label || 'Statement'}</h1>
-              <p style="font-size: 11px; color: #64748b; margin: 4px 0 0 0;">Client: ${user?.full_name || 'Investor'} (${user?.client_code || 'FNV-1000'})</p>
+              <p style="font-size: 11px; color: #64748b; margin: 4px 0 0 0;">Client: ${user?.full_name || 'Investor'} (${user?.client_code || 'GS-1000'})</p>
             </div>
             <div style="text-align: right; font-size: 11px; color: #475569;">
               <div>Generated: ${new Date().toLocaleDateString('en-IN')}</div>
@@ -480,7 +480,7 @@ export const ReportsPage = () => {
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white border border-slate-200 shadow-2xs text-xs font-extrabold text-navy-950 tabular-nums">
             <IdCard className="w-4 h-4 text-finblue-600" />
-            <span>{user?.client_code || 'FNV-1000'}</span>
+            <span>{user?.client_code || 'GS-1000'}</span>
           </div>
 
           <button

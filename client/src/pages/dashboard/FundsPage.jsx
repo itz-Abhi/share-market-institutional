@@ -37,7 +37,7 @@ const STATUS_BADGE = {
 
 const DEFAULT_PAYMENT_CONFIG = {
   upi: {
-    upi_id: 'finvexa.pay@icici',
+    upi_id: 'growsmart.pay@icici',
     payee_name: 'GrowSmart Capital Services',
     qr_note: 'Scan with any UPI app (GPay, PhonePe, Paytm, BHIM)',
     qr_mode: 'DYNAMIC',
@@ -193,7 +193,7 @@ export const FundsPage = () => {
     if (!activePayinQrSrc) return;
     const a = document.createElement('a');
     a.href = activePayinQrSrc;
-    a.download = `finvexa-upi-qr-${amount || 'payin'}.png`;
+    a.download = `growsmart-upi-qr-${amount || 'payin'}.png`;
     a.click();
   };
 

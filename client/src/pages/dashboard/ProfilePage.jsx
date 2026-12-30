@@ -666,7 +666,7 @@ export const ProfilePage = () => {
                   <p className="text-[11px] text-slate-300 truncate">{user?.email || ''}</p>
                   <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                     <span className="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10.5px] font-bold text-blue-200 tabular-nums">
-                      ID: {user?.client_code || 'FNV-1000'}
+                      ID: {user?.client_code || 'GS-1000'}
                     </span>
                     <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-emerald-300">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -984,7 +984,7 @@ export const ProfilePage = () => {
 
         <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white border border-slate-200 shadow-2xs text-xs font-extrabold text-navy-950 tabular-nums self-start sm:self-auto">
           <IdCard className="w-4 h-4 text-finblue-600" />
-          <span>Client Code: {user?.client_code || 'FNV-1000'}</span>
+          <span>Client Code: {user?.client_code || 'GS-1000'}</span>
         </div>
       </div>
 
@@ -1669,7 +1669,7 @@ export const ProfilePage = () => {
                 Account KYC &amp; Demat Readiness
               </h2>
               <span className="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-bold text-blue-200 tabular-nums">
-                {user?.client_code || 'FNV-1000'}
+                {user?.client_code || 'GS-1000'}
               </span>
             </div>
 
