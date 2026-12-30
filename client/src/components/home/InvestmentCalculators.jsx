@@ -199,11 +199,15 @@ export const InvestmentCalculators = ({ externalTab, onTabChange }) => {
   }, [lumpAmount, lumpRate, lumpYears]);
 
   const equityResult = useMemo(() => {
-    const capitalRequired = entryPrice * shareQty;
-    const potentialProfit = Math.max(0, (targetPrice - entryPrice) * shareQty);
-    const maxRisk = Math.max(0, (entryPrice - stopLoss) * shareQty);
+    const entry = Number(entryPrice) || 0;
+    const qty = Number(shareQty) || 0;
+    const target = Number(targetPrice) || 0;
+    const sl = Number(stopLoss) || 0;
+    const capitalRequired = entry * qty;
+    const potentialProfit = Math.max(0, (target - entry) * qty);
+    const maxRisk = Math.max(0, (entry - sl) * qty);
     const rrRatio = maxRisk > 0 ? (potentialProfit / maxRisk).toFixed(2) : 'N/A';
-    const upsidePct = entryPrice > 0 ? (((targetPrice - entryPrice) / entryPrice) * 100).toFixed(1) : '0.0';
+    const upsidePct = entry > 0 ? (((target - entry) / entry) * 100).toFixed(1) : '0.0';
     const totalOutcome = maxRisk + potentialProfit;
     const riskPct = totalOutcome > 0 ? (maxRisk / totalOutcome) * 100 : 30;
     return { capitalRequired, potentialProfit, maxRisk, rrRatio, upsidePct, riskPct };
@@ -413,7 +417,8 @@ export const InvestmentCalculators = ({ externalTab, onTabChange }) => {
                       min="1"
                       step="0.5"
                       value={entryPrice}
-                      onChange={(e) => setEntryPrice(Math.max(1, Number(e.target.value)))}
+                      onChange={(e) => setEntryPrice(e.target.value === '' ? '' : Number(e.target.value))}
+                      onBlur={() => setEntryPrice((v) => Math.max(1, Number(v) || 1))}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-bold text-navy-950 focus:bg-white focus:border-finblue-500 focus:ring-4 focus:ring-finblue-500/10 focus:outline-none tabular-nums"
                     />
                   </div>
@@ -424,7 +429,8 @@ export const InvestmentCalculators = ({ externalTab, onTabChange }) => {
                       min="1"
                       step="1"
                       value={shareQty}
-                      onChange={(e) => setShareQty(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                      onChange={(e) => setShareQty(e.target.value === '' ? '' : parseInt(e.target.value, 10) || 1)}
+                      onBlur={() => setShareQty((v) => Math.max(1, parseInt(v, 10) || 1))}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-bold text-navy-950 focus:bg-white focus:border-finblue-500 focus:ring-4 focus:ring-finblue-500/10 focus:outline-none tabular-nums"
                     />
                   </div>
@@ -435,7 +441,8 @@ export const InvestmentCalculators = ({ externalTab, onTabChange }) => {
                       min="1"
                       step="0.5"
                       value={targetPrice}
-                      onChange={(e) => setTargetPrice(Math.max(1, Number(e.target.value)))}
+                      onChange={(e) => setTargetPrice(e.target.value === '' ? '' : Number(e.target.value))}
+                      onBlur={() => setTargetPrice((v) => Math.max(1, Number(v) || 1))}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/30 text-sm font-bold text-emerald-900 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none tabular-nums"
                     />
                   </div>
@@ -446,7 +453,8 @@ export const InvestmentCalculators = ({ externalTab, onTabChange }) => {
                       min="1"
                       step="0.5"
                       value={stopLoss}
-                      onChange={(e) => setStopLoss(Math.max(1, Number(e.target.value)))}
+                      onChange={(e) => setStopLoss(e.target.value === '' ? '' : Number(e.target.value))}
+                      onBlur={() => setStopLoss((v) => Math.max(1, Number(v) || 1))}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50/30 text-sm font-bold text-rose-900 focus:bg-white focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 focus:outline-none tabular-nums"
                     />
                   </div>
@@ -610,10 +618,10 @@ export const InvestmentCalculators = ({ externalTab, onTabChange }) => {
             {/* Action Buttons */}
             <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <Link
-                to="/markets"
+                to={externalTab ? '/register' : '/markets'}
                 className="py-2.5 px-4 rounded-xl bg-navy-950 hover:bg-finblue-600 text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-1.5"
               >
-                Explore Markets <ArrowRight className="w-3.5 h-3.5" />
+                {externalTab ? 'Open Demat Account' : 'Explore Markets'} <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <Link
                 to="/contact"
