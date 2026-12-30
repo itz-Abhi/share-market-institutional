@@ -207,6 +207,11 @@ export const DashboardOverview = () => {
   const bank = user?.banking_details || {};
   const demat = user?.demat_details || {};
   const netProfit = Number(user?.net_profit || 0);
+  const displayDpName = demat.dp_name ? String(demat.dp_name).replace(/FINVEXA/gi, 'GrowSmart') : '';
+  const isKycLocked = Boolean(
+    user?.kyc_documents?.pan_card ||
+    /^(Active|Verified|Approved|KYC Submitted|Pending Verification)/i.test(String(user?.demat_status || ''))
+  );
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -1216,13 +1221,15 @@ export const DashboardOverview = () => {
                     <span>{showAccountNumber ? 'Mask' : 'Show'}</span>
                   </button>
                 )}
-                <Link
-                  to="/dashboard/profile"
-                  className="px-3 py-1.5 rounded-xl bg-navy-950 hover:bg-finblue-600 text-white text-[11px] font-bold transition-colors inline-flex items-center gap-1"
-                >
-                  <span>Edit Bank</span>
-                  <ArrowRight className="w-3 h-3" />
-                </Link>
+                {!isKycLocked && (
+                  <Link
+                    to="/dashboard/profile"
+                    className="px-3 py-1.5 rounded-xl bg-navy-950 hover:bg-finblue-600 text-white text-[11px] font-bold transition-colors inline-flex items-center gap-1"
+                  >
+                    <span>Edit Bank</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                )}
               </div>
             </div>
 
@@ -1282,7 +1289,7 @@ export const DashboardOverview = () => {
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 truncate max-w-[230px]">
-                    {demat.dp_name || 'Partner DP Pending'}
+                    {displayDpName || 'Partner DP Pending'}
                   </p>
                 </div>
               </div>
@@ -1298,13 +1305,15 @@ export const DashboardOverview = () => {
                     <span>{showDematNumber ? 'Mask' : 'Show'}</span>
                   </button>
                 )}
-                <Link
-                  to="/dashboard/profile"
-                  className="px-3 py-1.5 rounded-xl bg-navy-950 hover:bg-finblue-600 text-white text-[11px] font-bold transition-colors inline-flex items-center gap-1"
-                >
-                  <span>Edit Demat</span>
-                  <ArrowRight className="w-3 h-3" />
-                </Link>
+                {!isKycLocked && (
+                  <Link
+                    to="/dashboard/profile"
+                    className="px-3 py-1.5 rounded-xl bg-navy-950 hover:bg-finblue-600 text-white text-[11px] font-bold transition-colors inline-flex items-center gap-1"
+                  >
+                    <span>Edit Demat</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                )}
               </div>
             </div>
 
@@ -1327,7 +1336,7 @@ export const DashboardOverview = () => {
               </div>
               <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-100">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Depository Participant</p>
-                <p className="font-extrabold text-navy-950 mt-1 truncate">{demat.dp_name || 'Not Added'}</p>
+                <p className="font-extrabold text-navy-950 mt-1 truncate">{displayDpName || 'Not Added'}</p>
               </div>
             </div>
           </div>
