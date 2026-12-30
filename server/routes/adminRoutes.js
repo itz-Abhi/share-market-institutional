@@ -52,8 +52,8 @@ router.get('/activity-logs', requireAdmin.requireSuperAdmin, adminController.get
 router.get('/funds', fundController.getAllFundTransactions);
 router.get('/funds/payment-config', requireAdmin.requireSuperAdmin, fundController.getAdminPaymentConfig);
 router.put('/funds/payment-config', requireAdmin.requireSuperAdmin, fundController.updateAdminPaymentConfig);
-router.post('/funds/adjust', requireAdmin.requireSuperAdmin, adminFundAdjustValidator, fundController.adminAdjustClientFunds);
-router.patch('/funds/:id/review', requireAdmin.requireSuperAdmin, fundController.reviewFundRequest);
+router.post('/funds/adjust', adminFundAdjustValidator, fundController.adminAdjustClientFunds);
+router.patch('/funds/:id/review', fundController.reviewFundRequest);
 
 // Admin Client Trades (NSE Equity, NFO F&O, MCX Options & Futures)
 router.get('/trades', tradeController.getAllClientTrades);
