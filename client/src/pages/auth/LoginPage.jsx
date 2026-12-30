@@ -6,7 +6,7 @@ import { AuthShell } from '../../components/auth/AuthShell';
 import { PinInput } from '../../components/auth/PinInput';
 import { FinvexaLogo } from '../../components/common/FinvexaLogo';
 import { BlockedAccountNotice } from '../../components/common/BlockedAccountNotice';
-import { sanitizeEmail, isValidEmail } from '../../utils/validators';
+import { sanitizeEmail } from '../../utils/validators';
 import { Lock, Mail, ArrowRight, Eye, EyeOff, Sparkles, KeyRound } from 'lucide-react';
 
 export const LoginPage = () => {
@@ -183,7 +183,7 @@ export const LoginPage = () => {
                 autoComplete="username"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value.includes('@') ? sanitizeEmail(e.target.value) : e.target.value.trim())}
-                placeholder="name@example.com or FX-1001"
+                placeholder="name@example.com or GS-1001"
                 className="w-full pl-10 pr-4 py-2 sm:py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-finblue-500 focus:ring-4 focus:ring-finblue-500/10 focus:outline-none transition-all"
               />
             </div>

@@ -37,7 +37,7 @@ function initFallbackStore() {
     users: [
       {
         id: 1,
-        client_code: 'FNV-1001',
+        client_code: 'GS-1001',
         full_name: 'GrowSmart Administrator',
         email: 'admin@growsmart.internal',
         mobile_number: '9876500001',
@@ -70,7 +70,7 @@ function initFallbackStore() {
       },
       {
         id: 2,
-        client_code: 'FNV-1002',
+        client_code: 'GS-1002',
         broker_id: 1,
         full_name: 'Demo Investor',
         email: 'investor@growsmart.demo',

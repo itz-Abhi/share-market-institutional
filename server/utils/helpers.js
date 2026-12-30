@@ -26,7 +26,7 @@ const generateEnquiryReference = () => {
  */
 const generateClientCode = (userId) => {
   const num = Number(userId) || 0;
-  return `FNV-${String(1000 + num).padStart(4, '0')}`;
+  return `GS-${String(1000 + num).padStart(4, '0')}`;
 };
 
 /**
