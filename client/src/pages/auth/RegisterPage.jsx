@@ -860,7 +860,7 @@ export const RegisterPage = () => {
           client_code: regRes?.data?.user?.client_code || ''
         });
       } else {
-        navigate('/markets');
+        navigate('/dashboard');
       }
     } catch (err) {
       setError(err.message || 'Unable to complete registration. Please verify your inputs.');
@@ -1445,7 +1445,7 @@ export const RegisterPage = () => {
                   />
                   <input
                     type="text"
-                    list="finvexa-bank-list"
+                    list="growsmart-bank-list"
                     maxLength={120}
                     value={bankName}
                     onChange={(e) => {
@@ -1454,7 +1454,7 @@ export const RegisterPage = () => {
                     placeholder="Bank Name *"
                     className={fieldClass}
                   />
-                  <datalist id="finvexa-bank-list">
+                  <datalist id="growsmart-bank-list">
                     <option value="State Bank of India" />
                     <option value="HDFC Bank" />
                     <option value="ICICI Bank" />
