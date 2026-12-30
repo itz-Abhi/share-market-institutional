@@ -52,7 +52,7 @@ const PRODUCTS = [
     accentText: 'text-purple-600',
     calculatorTab: null,
     calculatorLabel: null,
-    primaryLink: { to: '/markets?segment=NFO_FUTURES', label: 'Explore F&O Contracts' },
+    primaryLink: { to: '/register', label: 'Open Demat for F&O' },
     highlights: [
       'NIFTY, BANKNIFTY, FINNIFTY & Stock F&O contracts',
       'Weekly & monthly expiry tracking with lot-size clarity',
@@ -156,7 +156,7 @@ const PRODUCTS = [
     accentText: 'text-orange-600',
     calculatorTab: null,
     calculatorLabel: null,
-    primaryLink: { to: '/markets?segment=MCX_FUTURES', label: 'Explore MCX Markets' },
+    primaryLink: { to: '/register', label: 'Open Demat for MCX' },
     highlights: [
       'Bullion (Gold, Silver) & Energy (Crude Oil, Natural Gas)',
       'Extended market hours up to 11:30 PM / 11:55 PM IST',
@@ -177,6 +177,7 @@ const PRODUCTS = [
 export const ProductsPage = () => {
   const [showCalculator, setShowCalculator] = useState(false);
   const [calcTab, setCalcTab] = useState('sip');
+  const [selectedProduct, setSelectedProduct] = useState(null);
   const calculatorRef = useRef(null);
 
   const handleOpenCalculator = (tabKey) => {
@@ -241,7 +242,7 @@ export const ProductsPage = () => {
                 </ul>
               </div>
 
-              {/* Card Actions: Explore + Open Matching Calculator */}
+              {/* Card Actions: Open Demat + View Details + Optional Calculator */}
               <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                 <Link
                   to={product.primaryLink.to}
@@ -251,16 +252,26 @@ export const ProductsPage = () => {
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
-                {product.calculatorTab && (
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => handleOpenCalculator(product.calculatorTab)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-finblue-50 hover:bg-finblue-100 border border-finblue-200 text-[11px] font-bold text-finblue-700 transition-colors"
+                    onClick={() => setSelectedProduct(product)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-[11px] font-bold text-slate-700 transition-colors"
                   >
-                    <Calculator className="w-3.5 h-3.5" />
-                    <span>{product.calculatorLabel}</span>
+                    <span>View Details</span>
                   </button>
-                )}
+
+                  {product.calculatorTab && (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenCalculator(product.calculatorTab)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-finblue-50 hover:bg-finblue-100 border border-finblue-200 text-[11px] font-bold text-finblue-700 transition-colors"
+                    >
+                      <Calculator className="w-3.5 h-3.5" />
+                      <span>{product.calculatorLabel}</span>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           );
@@ -312,6 +323,98 @@ export const ProductsPage = () => {
           </Link>
         </div>
       </div>
+
+      {/* Product Details Modal */}
+      {selectedProduct && (() => {
+        const ModalIcon = selectedProduct.icon;
+        return (
+          <div
+            className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+            onClick={() => setSelectedProduct(null)}
+          >
+            <div
+              className="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl border border-slate-200 space-y-5 max-h-[90vh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${selectedProduct.iconBg}`}>
+                    <ModalIcon className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-700 mb-1">
+                      {selectedProduct.badge}
+                    </span>
+                    <h3 className="text-xl font-extrabold text-navy-950">{selectedProduct.title}</h3>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedProduct(null)}
+                  aria-label="Close product details"
+                  className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                {selectedProduct.details.overview}
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Exchange / Platform</div>
+                  <div className="font-bold text-navy-950 mt-0.5">{selectedProduct.details.exchange}</div>
+                </div>
+                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Settlement</div>
+                  <div className="font-bold text-navy-950 mt-0.5">{selectedProduct.details.settlement}</div>
+                </div>
+                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Min. Investment</div>
+                  <div className="font-bold text-navy-950 mt-0.5">{selectedProduct.details.minInvestment}</div>
+                </div>
+                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Ideal For</div>
+                  <div className="font-bold text-navy-950 mt-0.5">{selectedProduct.details.idealFor}</div>
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-xs">
+                <span className="font-bold text-amber-900">Taxation Note: </span>
+                <span className="text-amber-800">{selectedProduct.details.taxNote}</span>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+                <Link
+                  to={selectedProduct.primaryLink.to}
+                  onClick={() => setSelectedProduct(null)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-finblue-600 hover:bg-finblue-700 text-white text-xs sm:text-sm font-bold transition-colors"
+                >
+                  <span>{selectedProduct.primaryLink.label}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+
+                {selectedProduct.calculatorTab && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const tab = selectedProduct.calculatorTab;
+                      setSelectedProduct(null);
+                      handleOpenCalculator(tab);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-finblue-50 hover:bg-finblue-100 border border-finblue-200 text-xs font-bold text-finblue-700 transition-colors"
+                  >
+                    <Calculator className="w-4 h-4" />
+                    <span>{selectedProduct.calculatorLabel}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };
