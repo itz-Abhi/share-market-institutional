@@ -51,7 +51,7 @@ const steps = [
   },
 ];
 
-export const HowFinvexaWorksSection = () => {
+export const HowGrowSmartWorksSection = () => {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10 relative z-20">
       {/* Centered Header */}

@@ -1,11 +1,11 @@
 import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import hero3dImg from '../../assets/finvexa-hero-3d.jpg';
+import hero3dImg from '../../assets/growsmart-hero-3d.jpg';
 import { StickyTerminalShowcase } from '../../components/home/StickyTerminalShowcase';
-import { AboutFinvexaSection } from '../../components/home/AboutFinvexaSection';
+import { AboutGrowSmartSection } from '../../components/home/AboutGrowSmartSection';
 import { InvestmentCalculators } from '../../components/home/InvestmentCalculators';
 import { PricingSection } from '../../components/home/PricingSection';
-import { HowFinvexaWorksSection } from '../../components/home/HowFinvexaWorksSection';
+import { HowGrowSmartWorksSection } from '../../components/home/HowGrowSmartWorksSection';
 import { FaqAndCtaSection } from '../../components/home/FaqAndCtaSection';
 import {
   ArrowRight,
@@ -189,10 +189,10 @@ export const HomePage = () => {
           2. STICKY TERMINAL & MULTI-ASSET SHOWCASE
          ======================================================== */}
       <StickyTerminalShowcase />
-      <AboutFinvexaSection />
+      <AboutGrowSmartSection />
       <InvestmentCalculators />
       <PricingSection />
-      <HowFinvexaWorksSection />
+      <HowGrowSmartWorksSection />
       <div className="pb-6">
         <FaqAndCtaSection />
       </div>

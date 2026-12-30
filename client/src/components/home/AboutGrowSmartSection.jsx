@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import mascotImg from '../../assets/finvexa-mascot.jpg';
+import mascotImg from '../../assets/growsmart-mascot.jpg';
 import {
   ShieldCheck, ArrowRight, Compass, BarChart3, Users,
   CheckCircle2, Sparkles, Landmark, TrendingUp, Lock
 } from 'lucide-react';
 
-export const AboutFinvexaSection = () => {
+export const AboutGrowSmartSection = () => {
   const [activePillar, setActivePillar] = useState(0);
 
   const pillars = [
