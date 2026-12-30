@@ -24,7 +24,7 @@ import {
 
 const formatINR = (val) => '₹' + Math.round(Number(val) || 0).toLocaleString('en-IN');
 
-const CompactSelect = ({ value, onChange, options, placeholder = 'Select', className = '' }) => {
+const CompactSelect = ({ value, onChange, options, placeholder = 'Select', className = '', disabled = false }) => {
   const [open, setOpen] = useState(false);
   const boxRef = useRef(null);
 
@@ -55,8 +55,15 @@ const CompactSelect = ({ value, onChange, options, placeholder = 'Select', class
     <div ref={boxRef} className={`relative ${className}`}>
       <button
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-white text-sm font-medium text-left flex items-center justify-between gap-2 focus:bg-white focus:ring-2 focus:ring-finblue-500 focus:outline-none"
+        disabled={disabled}
+        onClick={() => {
+          if (!disabled) setOpen((prev) => !prev);
+        }}
+        className={`w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-medium text-left flex items-center justify-between gap-2 focus:outline-none ${
+          disabled
+            ? 'bg-slate-100 text-slate-600 cursor-not-allowed'
+            : 'bg-slate-50/70 hover:bg-white focus:bg-white focus:ring-2 focus:ring-finblue-500'
+        }`}
       >
         <span className={`truncate ${selected ? 'text-navy-950' : 'text-slate-400'}`}>
           {selected ? selected.label : placeholder}
@@ -288,18 +295,18 @@ export const ProfilePage = () => {
     setBranchName(user.banking_details?.branch_name || '');
     const dep = user.demat_details?.depository || 'CDSL';
     setDepository(dep);
-    setDpName(user.demat_details?.dp_name || '');
+    setDpName(String(user.demat_details?.dp_name || '').replace(/FINVEXA/gi, 'GrowSmart'));
     setDpId(sanitizeDpId(user.demat_details?.dp_id || '', dep));
     setBoId(sanitizeBoId(user.demat_details?.bo_id || ''));
     setDematAccountNo(sanitizeDematAccNo(user.demat_details?.demat_account_no || '', dep));
   }, [user]);
 
   const isPanValid = !panNumber || isValidPan(panNumber);
-  const isPanLocked = Boolean(
-    user?.pan_number &&
-    (user?.kyc_documents?.pan_card ||
-      /^(Active|Verified|Approved|KYC Submitted|Pending Verification)/i.test(String(user?.demat_status || '')))
+  const isKycLocked = Boolean(
+    user?.kyc_documents?.pan_card ||
+    /^(Active|Verified|Approved|KYC Submitted|Pending Verification)/i.test(String(user?.demat_status || ''))
   );
+  const isPanLocked = Boolean(user?.pan_number && isKycLocked);
   const totalAllocation = nominees.reduce((sum, n) => sum + (Number(n.allocation_percent) || 0), 0);
   const remainingShare = Math.max(0, 100 - totalAllocation);
 
@@ -1040,9 +1047,17 @@ export const ProfilePage = () => {
                     type="text"
                     required
                     maxLength={100}
+                    disabled={isKycLocked}
+                    readOnly={isKycLocked}
                     value={fullName}
-                    onChange={(e) => setFullName(sanitizeName(e.target.value))}
-                    className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 bg-slate-50/70 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-finblue-500 focus:outline-none"
+                    onChange={(e) => {
+                      if (!isKycLocked) setFullName(sanitizeName(e.target.value));
+                    }}
+                    className={`w-full pl-9 pr-3 py-2 rounded-lg border text-sm font-medium focus:outline-none ${
+                      isKycLocked
+                        ? 'border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed'
+                        : 'border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-finblue-500'
+                    }`}
                   />
                 </div>
               </div>
@@ -1063,10 +1078,18 @@ export const ProfilePage = () => {
                     inputMode="numeric"
                     maxLength={10}
                     required
+                    disabled={isKycLocked}
+                    readOnly={isKycLocked}
                     value={mobileNumber}
-                    onChange={(e) => setMobileNumber(sanitizeMobile10(e.target.value))}
+                    onChange={(e) => {
+                      if (!isKycLocked) setMobileNumber(sanitizeMobile10(e.target.value));
+                    }}
                     placeholder="9876543210"
-                    className="w-full pl-10 pr-3 py-2 rounded-lg border border-slate-200 bg-slate-50/70 text-sm font-medium tabular-nums focus:bg-white focus:ring-2 focus:ring-finblue-500 focus:outline-none"
+                    className={`w-full pl-10 pr-3 py-2 rounded-lg border text-sm font-medium tabular-nums focus:outline-none ${
+                      isKycLocked
+                        ? 'border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed'
+                        : 'border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-finblue-500'
+                    }`}
                   />
                 </div>
               </div>
@@ -1103,12 +1126,18 @@ export const ProfilePage = () => {
                     type="date"
                     min={MIN_ADULT_DOB}
                     max={getMaxAdultDob()}
+                    disabled={isKycLocked}
+                    readOnly={isKycLocked}
                     value={dateOfBirth}
-                    onChange={(e) => setDateOfBirth(e.target.value)}
-                    className={`w-full pl-9 pr-3 py-2 rounded-lg border bg-slate-50/70 text-sm font-medium tabular-nums focus:bg-white focus:ring-2 focus:outline-none ${
-                      dateOfBirth && !isAdultDob(dateOfBirth)
-                        ? 'border-rose-300 focus:ring-rose-500'
-                        : 'border-slate-200 focus:ring-finblue-500'
+                    onChange={(e) => {
+                      if (!isKycLocked) setDateOfBirth(e.target.value);
+                    }}
+                    className={`w-full pl-9 pr-3 py-2 rounded-lg border text-sm font-medium tabular-nums focus:outline-none ${
+                      isKycLocked
+                        ? 'bg-slate-100 border-slate-200 text-slate-600 cursor-not-allowed'
+                        : dateOfBirth && !isAdultDob(dateOfBirth)
+                        ? 'bg-slate-50/70 border-rose-300 focus:bg-white focus:ring-2 focus:ring-rose-500'
+                        : 'bg-slate-50/70 border-slate-200 focus:bg-white focus:ring-2 focus:ring-finblue-500'
                     }`}
                   />
                 </div>
@@ -1171,22 +1200,39 @@ export const ProfilePage = () => {
                 <textarea
                   rows={2}
                   maxLength={500}
+                  disabled={isKycLocked}
+                  readOnly={isKycLocked}
                   value={address}
-                  onChange={(e) => setAddress(e.target.value)}
+                  onChange={(e) => {
+                    if (!isKycLocked) setAddress(e.target.value);
+                  }}
                   placeholder="House/Flat No., Street, City, State & Pincode"
-                  className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 bg-slate-50/70 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-finblue-500 focus:outline-none resize-none"
+                  className={`w-full pl-9 pr-3 py-2 rounded-lg border text-sm font-medium focus:outline-none resize-none ${
+                    isKycLocked
+                      ? 'border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed'
+                      : 'border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-finblue-500'
+                  }`}
                 />
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={savingPersonal}
-              className="w-full py-2.5 rounded-lg bg-finblue-600 hover:bg-finblue-700 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
-            >
-              <Save className="w-4 h-4" />
-              {savingPersonal ? 'Saving Personal Details...' : 'Save Personal Details'}
-            </button>
+            {isKycLocked ? (
+              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-600 flex items-center justify-between gap-2">
+                <span>Locked after KYC submission.</span>
+                <Link to="/contact?subject=Update+Personal+KYC+Details" className="text-finblue-600 hover:underline font-bold shrink-0">
+                  Contact Support →
+                </Link>
+              </div>
+            ) : (
+              <button
+                type="submit"
+                disabled={savingPersonal}
+                className="w-full py-2.5 rounded-lg bg-finblue-600 hover:bg-finblue-700 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
+              >
+                <Save className="w-4 h-4" />
+                {savingPersonal ? 'Saving Personal Details...' : 'Save Personal Details'}
+              </button>
+            )}
           </form>
         </div>
 
@@ -1414,10 +1460,18 @@ export const ProfilePage = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1">Bank Name</label>
                 <input
                   type="text"
+                  disabled={isKycLocked}
+                  readOnly={isKycLocked}
                   value={bankName}
-                  onChange={(e) => setBankName(e.target.value)}
+                  onChange={(e) => {
+                    if (!isKycLocked) setBankName(e.target.value);
+                  }}
                   placeholder="e.g. HDFC Bank Ltd."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm focus:bg-white focus:ring-2 focus:ring-finblue-500 focus:outline-none"
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none ${
+                    isKycLocked
+                      ? 'border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed'
+                      : 'border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-finblue-500'
+                  }`}
                 />
               </div>
 
@@ -1434,10 +1488,18 @@ export const ProfilePage = () => {
                   type="text"
                   inputMode="numeric"
                   maxLength={18}
+                  disabled={isKycLocked}
+                  readOnly={isKycLocked}
                   value={accountNumber}
-                  onChange={(e) => setAccountNumber(sanitizeBankAccount(e.target.value))}
+                  onChange={(e) => {
+                    if (!isKycLocked) setAccountNumber(sanitizeBankAccount(e.target.value));
+                  }}
                   placeholder="9 to 18 digits"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm tabular-nums focus:bg-white focus:ring-2 focus:ring-finblue-500 focus:outline-none"
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm tabular-nums focus:outline-none ${
+                    isKycLocked
+                      ? 'border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed'
+                      : 'border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-finblue-500'
+                  }`}
                 />
               </div>
 
@@ -1453,10 +1515,18 @@ export const ProfilePage = () => {
                 <input
                   type="text"
                   maxLength={11}
+                  disabled={isKycLocked}
+                  readOnly={isKycLocked}
                   value={ifscCode}
-                  onChange={(e) => setIfscCode(sanitizeIfsc(e.target.value))}
+                  onChange={(e) => {
+                    if (!isKycLocked) setIfscCode(sanitizeIfsc(e.target.value));
+                  }}
                   placeholder="e.g. HDFC0000240"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm uppercase tabular-nums focus:bg-white focus:ring-2 focus:ring-finblue-500 focus:outline-none"
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm uppercase tabular-nums focus:outline-none ${
+                    isKycLocked
+                      ? 'border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed'
+                      : 'border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-finblue-500'
+                  }`}
                 />
                 <p className="text-[10px] text-slate-400 mt-1">4 letters • 0 • 6 branch chars</p>
               </div>
@@ -1465,22 +1535,39 @@ export const ProfilePage = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1">Branch Name</label>
                 <input
                   type="text"
+                  disabled={isKycLocked}
+                  readOnly={isKycLocked}
                   value={branchName}
-                  onChange={(e) => setBranchName(e.target.value)}
+                  onChange={(e) => {
+                    if (!isKycLocked) setBranchName(e.target.value);
+                  }}
                   placeholder="e.g. BKC Mumbai"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm focus:bg-white focus:ring-2 focus:ring-finblue-500 focus:outline-none"
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none ${
+                    isKycLocked
+                      ? 'border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed'
+                      : 'border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-finblue-500'
+                  }`}
                 />
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={savingBank}
-              className="w-full py-2.5 rounded-xl bg-navy-950 hover:bg-finblue-600 text-white font-bold text-xs shadow-md transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
-            >
-              <Save className="w-4 h-4" />
-              {savingBank ? 'Saving Bank Details...' : 'Save Banking Details'}
-            </button>
+            {isKycLocked ? (
+              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-600 flex items-center justify-between gap-2">
+                <span>Banking details locked after KYC submission.</span>
+                <Link to="/contact?subject=Update+Banking+Details" className="text-finblue-600 hover:underline font-bold shrink-0">
+                  Contact Support →
+                </Link>
+              </div>
+            ) : (
+              <button
+                type="submit"
+                disabled={savingBank}
+                className="w-full py-2.5 rounded-xl bg-navy-950 hover:bg-finblue-600 text-white font-bold text-xs shadow-md transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
+              >
+                <Save className="w-4 h-4" />
+                {savingBank ? 'Saving Bank Details...' : 'Save Banking Details'}
+              </button>
+            )}
           </form>
         </div>
 
@@ -1502,7 +1589,9 @@ export const ProfilePage = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1">Depository</label>
                 <CompactSelect
                   value={depository}
+                  disabled={isKycLocked}
                   onChange={(nextDep) => {
+                    if (isKycLocked) return;
                     setDepository(nextDep);
                     setDpId('');
                     setDematAccountNo('');
@@ -1519,10 +1608,18 @@ export const ProfilePage = () => {
                 <input
                   type="text"
                   maxLength={120}
+                  disabled={isKycLocked}
+                  readOnly={isKycLocked}
                   value={dpName}
-                  onChange={(e) => setDpName(e.target.value)}
-                  placeholder="e.g. Choice Equity Broking Pvt. Ltd."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm focus:bg-white focus:ring-2 focus:ring-finblue-500 focus:outline-none"
+                  onChange={(e) => {
+                    if (!isKycLocked) setDpName(e.target.value);
+                  }}
+                  placeholder="e.g. GrowSmart Partner CDSL Desk"
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none ${
+                    isKycLocked
+                      ? 'border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed'
+                      : 'border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-finblue-500'
+                  }`}
                 />
               </div>
 
@@ -1538,10 +1635,18 @@ export const ProfilePage = () => {
                 <input
                   type="text"
                   maxLength={8}
+                  disabled={isKycLocked}
+                  readOnly={isKycLocked}
                   value={dpId}
-                  onChange={(e) => setDpId(sanitizeDpId(e.target.value, depository))}
+                  onChange={(e) => {
+                    if (!isKycLocked) setDpId(sanitizeDpId(e.target.value, depository));
+                  }}
                   placeholder={depository === 'CDSL' ? 'e.g. 12081600' : 'e.g. IN300214'}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm uppercase tabular-nums focus:bg-white focus:ring-2 focus:ring-finblue-500 focus:outline-none"
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm uppercase tabular-nums focus:outline-none ${
+                    isKycLocked
+                      ? 'border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed'
+                      : 'border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-finblue-500'
+                  }`}
                 />
                 <p className="text-[10px] text-slate-400 mt-1">
                   {depository === 'CDSL' ? '8 numeric digits' : 'IN + 6 digits'}
@@ -1561,10 +1666,18 @@ export const ProfilePage = () => {
                   type="text"
                   inputMode="numeric"
                   maxLength={16}
+                  disabled={isKycLocked}
+                  readOnly={isKycLocked}
                   value={boId}
-                  onChange={(e) => setBoId(sanitizeBoId(e.target.value))}
+                  onChange={(e) => {
+                    if (!isKycLocked) setBoId(sanitizeBoId(e.target.value));
+                  }}
                   placeholder="8 or 16 digit BO ID"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm tabular-nums focus:bg-white focus:ring-2 focus:ring-finblue-500 focus:outline-none"
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm tabular-nums focus:outline-none ${
+                    isKycLocked
+                      ? 'border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed'
+                      : 'border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-finblue-500'
+                  }`}
                 />
                 <p className="text-[10px] text-slate-400 mt-1">8-digit Client ID or 16-digit BO ID</p>
               </div>
@@ -1582,21 +1695,38 @@ export const ProfilePage = () => {
               <input
                 type="text"
                 maxLength={16}
+                disabled={isKycLocked}
+                readOnly={isKycLocked}
                 value={dematAccountNo}
-                onChange={(e) => setDematAccountNo(sanitizeDematAccNo(e.target.value, depository))}
+                onChange={(e) => {
+                  if (!isKycLocked) setDematAccountNo(sanitizeDematAccNo(e.target.value, depository));
+                }}
                 placeholder={depository === 'CDSL' ? '16-digit Demat No (e.g. 1208160048291042)' : 'IN + 14 digits'}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm uppercase tabular-nums focus:bg-white focus:ring-2 focus:ring-finblue-500 focus:outline-none"
+                className={`w-full px-3.5 py-2.5 rounded-xl border text-sm uppercase tabular-nums focus:outline-none ${
+                  isKycLocked
+                    ? 'border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed'
+                    : 'border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-finblue-500'
+                }`}
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={savingDemat}
-              className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
-            >
-              <Save className="w-4 h-4" />
-              {savingDemat ? 'Saving Demat Details...' : 'Save Demat Details'}
-            </button>
+            {isKycLocked ? (
+              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-600 flex items-center justify-between gap-2">
+                <span>Demat details are system-verified and locked.</span>
+                <Link to="/contact?subject=Demat+Account+Support" className="text-finblue-600 hover:underline font-bold shrink-0">
+                  Contact Support →
+                </Link>
+              </div>
+            ) : (
+              <button
+                type="submit"
+                disabled={savingDemat}
+                className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
+              >
+                <Save className="w-4 h-4" />
+                {savingDemat ? 'Saving Demat Details...' : 'Save Demat Details'}
+              </button>
+            )}
           </form>
         </div>
       </div>

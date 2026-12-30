@@ -38,6 +38,32 @@ const updateProfile = async (req, res, next) => {
       nominees
     } = req.body;
 
+    const isKycLocked = Boolean(
+      req.user.kyc_documents?.pan_card ||
+        /^(Active|Verified|Approved|KYC Submitted|Pending Verification)/i.test(String(req.user.demat_status || ''))
+    );
+
+    if (isKycLocked) {
+      const reqMobileNorm = String(mobile_number || '').replace(/\D/g, '').slice(-10);
+      const curMobileNorm = String(req.user.mobile_number || '').replace(/\D/g, '').slice(-10);
+      const personalChanged =
+        (full_name !== undefined && String(full_name).trim() !== String(req.user.full_name || '').trim()) ||
+        (mobile_number !== undefined && reqMobileNorm !== curMobileNorm) ||
+        (address !== undefined && String(address).trim() !== String(req.user.address || '').trim()) ||
+        (date_of_birth !== undefined && String(date_of_birth).trim() !== String(req.user.date_of_birth || '').trim()) ||
+        (pan_number !== undefined && String(pan_number).trim().toUpperCase() !== String(req.user.pan_number || '').trim().toUpperCase());
+
+      if (personalChanged) {
+        return apiError(res, 'Personal & KYC details are locked after KYC submission. Please contact Support to request changes.', 403);
+      }
+      if (banking_details !== undefined) {
+        return apiError(res, 'Banking details are locked after KYC submission. Please contact Support to update bank records.', 403);
+      }
+      if (demat_details !== undefined) {
+        return apiError(res, 'Demat account details are system-verified and cannot be edited directly.', 403);
+      }
+    }
+
     const nextName = full_name !== undefined ? String(full_name).trim() : req.user.full_name;
     const rawMobile = mobile_number !== undefined ? String(mobile_number) : req.user.mobile_number;
     const digitsOnly = String(rawMobile || '').replace(/\D/g, '');
