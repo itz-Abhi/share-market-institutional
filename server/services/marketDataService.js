@@ -1056,7 +1056,13 @@ const enrichDerivativesWithLiveQuotes = async (contracts = [], forceRefresh = fa
       const isStaleStrike = !staticStrike || Math.abs(staticStrike - liveSpot) / liveSpot > 0.12;
       if (isStaleStrike) {
         const atm = Math.round(liveSpot / step) * step;
-        strikePrice = c.option_type === 'CE' ? atm + step : Math.max(step, atm - step);
+        const offsetSteps =
+          typeof c.strike_offset === 'number'
+            ? c.strike_offset
+            : c.option_type === 'CE'
+            ? 1
+            : -1;
+        strikePrice = Math.max(step, atm + offsetSteps * step);
         const symHead = String(c.symbol || underlyingKey).split(' ')[0];
         symbol = `${symHead} ${strikePrice} ${c.option_type}`;
         name = `${underlyingKey} ${strikePrice} ${c.option_type === 'CE' ? 'Call' : 'Put'} Option`;

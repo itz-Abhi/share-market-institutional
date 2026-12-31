@@ -542,22 +542,6 @@ const DERIVATIVE_CONTRACTS = [
     open_interest: '4,820'
   },
   {
-    code: 'LEAD-FUT',
-    symbol: 'LEAD FUT',
-    name: 'MCX Lead Mini Future',
-    exchange: 'MCX',
-    instrument_type: 'FUTURES',
-    sector: 'Base Metals',
-    underlying: 'LEAD',
-    expiry_date: '2026-12-31',
-    strike_price: null,
-    option_type: null,
-    lot_size: 1000,
-    current_price: 184.60,
-    previous_close: 185.10,
-    open_interest: '3,190'
-  },
-  {
     code: 'GOLD-78500-PE',
     symbol: 'GOLD 78500 PE',
     name: 'MCX Gold 78500 Put Option',
@@ -620,7 +604,61 @@ const DERIVATIVE_CONTRACTS = [
     current_price: 10.85,
     previous_close: 9.60,
     open_interest: '13,900'
-  }
+  },
+
+  // ---- EXPANDED NFO FUTURES (ALL LIVE YAHOO) ----
+  { code: 'AXISBANK-FUT', symbol: 'AXISBANK FUT', name: 'Axis Bank Equity Future', exchange: 'NFO', instrument_type: 'FUTURES', sector: 'Stock Derivatives', underlying: 'AXISBANK', expiry_date: '2026-12-31', strike_price: null, option_type: null, lot_size: 625, current_price: 0, previous_close: 0, open_interest: '4,85,20,000' },
+  { code: 'KOTAKBANK-FUT', symbol: 'KOTAKBANK FUT', name: 'Kotak Mahindra Bank Future', exchange: 'NFO', instrument_type: 'FUTURES', sector: 'Stock Derivatives', underlying: 'KOTAKBANK', expiry_date: '2026-12-31', strike_price: null, option_type: null, lot_size: 400, current_price: 0, previous_close: 0, open_interest: '3,12,40,000' },
+  { code: 'LT-FUT', symbol: 'LT FUT', name: 'Larsen & Toubro Equity Future', exchange: 'NFO', instrument_type: 'FUTURES', sector: 'Stock Derivatives', underlying: 'LT', expiry_date: '2026-12-31', strike_price: null, option_type: null, lot_size: 150, current_price: 0, previous_close: 0, open_interest: '1,64,80,000' },
+  { code: 'ITC-FUT', symbol: 'ITC FUT', name: 'ITC Ltd Equity Future', exchange: 'NFO', instrument_type: 'FUTURES', sector: 'Stock Derivatives', underlying: 'ITC', expiry_date: '2026-12-31', strike_price: null, option_type: null, lot_size: 1600, current_price: 0, previous_close: 0, open_interest: '9,42,10,000' },
+  { code: 'BHARTIARTL-FUT', symbol: 'BHARTIARTL FUT', name: 'Bharti Airtel Equity Future', exchange: 'NFO', instrument_type: 'FUTURES', sector: 'Stock Derivatives', underlying: 'BHARTIARTL', expiry_date: '2026-12-31', strike_price: null, option_type: null, lot_size: 475, current_price: 0, previous_close: 0, open_interest: '3,78,50,000' },
+  { code: 'BAJFINANCE-FUT', symbol: 'BAJFINANCE FUT', name: 'Bajaj Finance Equity Future', exchange: 'NFO', instrument_type: 'FUTURES', sector: 'Stock Derivatives', underlying: 'BAJFINANCE', expiry_date: '2026-12-31', strike_price: null, option_type: null, lot_size: 125, current_price: 0, previous_close: 0, open_interest: '92,40,000' },
+  { code: 'MARUTI-FUT', symbol: 'MARUTI FUT', name: 'Maruti Suzuki Equity Future', exchange: 'NFO', instrument_type: 'FUTURES', sector: 'Stock Derivatives', underlying: 'MARUTI', expiry_date: '2026-12-31', strike_price: null, option_type: null, lot_size: 50, current_price: 0, previous_close: 0, open_interest: '28,60,000' },
+  { code: 'SUNPHARMA-FUT', symbol: 'SUNPHARMA FUT', name: 'Sun Pharma Equity Future', exchange: 'NFO', instrument_type: 'FUTURES', sector: 'Stock Derivatives', underlying: 'SUNPHARMA', expiry_date: '2026-12-31', strike_price: null, option_type: null, lot_size: 350, current_price: 0, previous_close: 0, open_interest: '1,42,90,000' },
+  { code: 'TITAN-FUT', symbol: 'TITAN FUT', name: 'Titan Company Equity Future', exchange: 'NFO', instrument_type: 'FUTURES', sector: 'Stock Derivatives', underlying: 'TITAN', expiry_date: '2026-12-31', strike_price: null, option_type: null, lot_size: 175, current_price: 0, previous_close: 0, open_interest: '84,30,000' },
+  { code: 'WIPRO-FUT', symbol: 'WIPRO FUT', name: 'Wipro Ltd Equity Future', exchange: 'NFO', instrument_type: 'FUTURES', sector: 'Stock Derivatives', underlying: 'WIPRO', expiry_date: '2026-12-31', strike_price: null, option_type: null, lot_size: 3000, current_price: 0, previous_close: 0, open_interest: '6,24,00,000' },
+  { code: 'HCLTECH-FUT', symbol: 'HCLTECH FUT', name: 'HCL Technologies Equity Future', exchange: 'NFO', instrument_type: 'FUTURES', sector: 'Stock Derivatives', underlying: 'HCLTECH', expiry_date: '2026-12-31', strike_price: null, option_type: null, lot_size: 350, current_price: 0, previous_close: 0, open_interest: '1,58,40,000' },
+  { code: 'NTPC-FUT', symbol: 'NTPC FUT', name: 'NTPC Ltd Equity Future', exchange: 'NFO', instrument_type: 'FUTURES', sector: 'Stock Derivatives', underlying: 'NTPC', expiry_date: '2026-12-31', strike_price: null, option_type: null, lot_size: 1500, current_price: 0, previous_close: 0, open_interest: '8,15,00,000' },
+  { code: 'POWERGRID-FUT', symbol: 'POWERGRID FUT', name: 'Power Grid Corp Equity Future', exchange: 'NFO', instrument_type: 'FUTURES', sector: 'Stock Derivatives', underlying: 'POWERGRID', expiry_date: '2026-12-31', strike_price: null, option_type: null, lot_size: 1800, current_price: 0, previous_close: 0, open_interest: '6,92,40,000' },
+  { code: 'ADANIENT-FUT', symbol: 'ADANIENT FUT', name: 'Adani Enterprises Equity Future', exchange: 'NFO', instrument_type: 'FUTURES', sector: 'Stock Derivatives', underlying: 'ADANIENT', expiry_date: '2026-12-31', strike_price: null, option_type: null, lot_size: 300, current_price: 0, previous_close: 0, open_interest: '1,86,20,000' },
+  { code: 'TATASTEEL-FUT', symbol: 'TATASTEEL FUT', name: 'Tata Steel Equity Future', exchange: 'NFO', instrument_type: 'FUTURES', sector: 'Stock Derivatives', underlying: 'TATASTEEL', expiry_date: '2026-12-31', strike_price: null, option_type: null, lot_size: 5500, current_price: 0, previous_close: 0, open_interest: '18,40,00,000' },
+  { code: 'HINDALCO-FUT', symbol: 'HINDALCO FUT', name: 'Hindalco Industries Equity Future', exchange: 'NFO', instrument_type: 'FUTURES', sector: 'Stock Derivatives', underlying: 'HINDALCO', expiry_date: '2026-12-31', strike_price: null, option_type: null, lot_size: 1400, current_price: 0, previous_close: 0, open_interest: '4,12,80,000' },
+  { code: 'M&M-FUT', symbol: 'M&M FUT', name: 'Mahindra & Mahindra Equity Future', exchange: 'NFO', instrument_type: 'FUTURES', sector: 'Stock Derivatives', underlying: 'M&M', expiry_date: '2026-12-31', strike_price: null, option_type: null, lot_size: 350, current_price: 0, previous_close: 0, open_interest: '1,74,60,000' },
+
+  // ---- EXPANDED NFO OPTIONS (ALL LIVE YAHOO) ----
+  { code: 'NIFTY-ATM-CE', symbol: 'NIFTY ATM CE', name: 'NIFTY 50 ATM Call Option', exchange: 'NFO', instrument_type: 'OPTIONS', sector: 'Index Derivatives', underlying: 'NIFTY 50', expiry_date: '2026-12-31', strike_price: 0, strike_offset: 0, option_type: 'CE', lot_size: 75, current_price: 0, previous_close: 0, open_interest: '92,40,000' },
+  { code: 'NIFTY-ATM-PE', symbol: 'NIFTY ATM PE', name: 'NIFTY 50 ATM Put Option', exchange: 'NFO', instrument_type: 'OPTIONS', sector: 'Index Derivatives', underlying: 'NIFTY 50', expiry_date: '2026-12-31', strike_price: 0, strike_offset: 0, option_type: 'PE', lot_size: 75, current_price: 0, previous_close: 0, open_interest: '86,10,000' },
+  { code: 'MIDCPNIFTY-ATM-CE', symbol: 'MIDCPNIFTY CE', name: 'MIDCPNIFTY Call Option', exchange: 'NFO', instrument_type: 'OPTIONS', sector: 'Index Derivatives', underlying: 'MIDCPNIFTY', expiry_date: '2026-12-31', strike_price: 0, strike_offset: 1, option_type: 'CE', lot_size: 120, current_price: 0, previous_close: 0, open_interest: '24,30,000' },
+  { code: 'FINNIFTY-ATM-PE', symbol: 'FINNIFTY PE', name: 'FINNIFTY Put Option', exchange: 'NFO', instrument_type: 'OPTIONS', sector: 'Index Derivatives', underlying: 'FINNIFTY', expiry_date: '2026-12-29', strike_price: 0, strike_offset: -1, option_type: 'PE', lot_size: 65, current_price: 0, previous_close: 0, open_interest: '19,80,000' },
+  { code: 'HDFCBANK-ATM-CE', symbol: 'HDFCBANK CE', name: 'HDFC Bank Call Option', exchange: 'NFO', instrument_type: 'OPTIONS', sector: 'Stock Derivatives', underlying: 'HDFCBANK', expiry_date: '2026-12-31', strike_price: 0, strike_offset: 1, option_type: 'CE', lot_size: 550, current_price: 0, previous_close: 0, open_interest: '45,20,000' },
+  { code: 'TCS-ATM-CE', symbol: 'TCS CE', name: 'TCS Call Option', exchange: 'NFO', instrument_type: 'OPTIONS', sector: 'Stock Derivatives', underlying: 'TCS', expiry_date: '2026-12-31', strike_price: 0, strike_offset: 1, option_type: 'CE', lot_size: 175, current_price: 0, previous_close: 0, open_interest: '18,90,000' },
+  { code: 'INFY-ATM-PE', symbol: 'INFY PE', name: 'Infosys Put Option', exchange: 'NFO', instrument_type: 'OPTIONS', sector: 'Stock Derivatives', underlying: 'INFY', expiry_date: '2026-12-31', strike_price: 0, strike_offset: -1, option_type: 'PE', lot_size: 400, current_price: 0, previous_close: 0, open_interest: '31,40,000' },
+  { code: 'ICICIBANK-ATM-CE', symbol: 'ICICIBANK CE', name: 'ICICI Bank Call Option', exchange: 'NFO', instrument_type: 'OPTIONS', sector: 'Stock Derivatives', underlying: 'ICICIBANK', expiry_date: '2026-12-31', strike_price: 0, strike_offset: 1, option_type: 'CE', lot_size: 700, current_price: 0, previous_close: 0, open_interest: '38,70,000' },
+  { code: 'AXISBANK-ATM-CE', symbol: 'AXISBANK CE', name: 'Axis Bank Call Option', exchange: 'NFO', instrument_type: 'OPTIONS', sector: 'Stock Derivatives', underlying: 'AXISBANK', expiry_date: '2026-12-31', strike_price: 0, strike_offset: 1, option_type: 'CE', lot_size: 625, current_price: 0, previous_close: 0, open_interest: '29,10,000' },
+  { code: 'KOTAKBANK-ATM-PE', symbol: 'KOTAKBANK PE', name: 'Kotak Bank Put Option', exchange: 'NFO', instrument_type: 'OPTIONS', sector: 'Stock Derivatives', underlying: 'KOTAKBANK', expiry_date: '2026-12-31', strike_price: 0, strike_offset: -1, option_type: 'PE', lot_size: 400, current_price: 0, previous_close: 0, open_interest: '22,60,000' },
+  { code: 'LT-ATM-CE', symbol: 'LT CE', name: 'Larsen & Toubro Call Option', exchange: 'NFO', instrument_type: 'OPTIONS', sector: 'Stock Derivatives', underlying: 'LT', expiry_date: '2026-12-31', strike_price: 0, strike_offset: 1, option_type: 'CE', lot_size: 150, current_price: 0, previous_close: 0, open_interest: '14,50,000' },
+  { code: 'BHARTIARTL-ATM-CE', symbol: 'BHARTIARTL CE', name: 'Bharti Airtel Call Option', exchange: 'NFO', instrument_type: 'OPTIONS', sector: 'Stock Derivatives', underlying: 'BHARTIARTL', expiry_date: '2026-12-31', strike_price: 0, strike_offset: 1, option_type: 'CE', lot_size: 475, current_price: 0, previous_close: 0, open_interest: '26,40,000' },
+  { code: 'BAJFINANCE-ATM-PE', symbol: 'BAJFINANCE PE', name: 'Bajaj Finance Put Option', exchange: 'NFO', instrument_type: 'OPTIONS', sector: 'Stock Derivatives', underlying: 'BAJFINANCE', expiry_date: '2026-12-31', strike_price: 0, strike_offset: -1, option_type: 'PE', lot_size: 125, current_price: 0, previous_close: 0, open_interest: '11,80,000' },
+  { code: 'MARUTI-ATM-CE', symbol: 'MARUTI CE', name: 'Maruti Suzuki Call Option', exchange: 'NFO', instrument_type: 'OPTIONS', sector: 'Stock Derivatives', underlying: 'MARUTI', expiry_date: '2026-12-31', strike_price: 0, strike_offset: 1, option_type: 'CE', lot_size: 50, current_price: 0, previous_close: 0, open_interest: '6,40,000' },
+  { code: 'ADANIENT-ATM-CE', symbol: 'ADANIENT CE', name: 'Adani Enterprises Call Option', exchange: 'NFO', instrument_type: 'OPTIONS', sector: 'Stock Derivatives', underlying: 'ADANIENT', expiry_date: '2026-12-31', strike_price: 0, strike_offset: 1, option_type: 'CE', lot_size: 300, current_price: 0, previous_close: 0, open_interest: '21,90,000' },
+
+  // ---- EXPANDED MCX COMMODITY FUTURES (ALL LIVE YAHOO) ----
+  { code: 'MCX-SILVERM-FUT', symbol: 'SILVERM FUT', name: 'MCX Silver Mini (5 Kg) Future', exchange: 'MCX', instrument_type: 'FUTURES', sector: 'MCX Bullion', underlying: 'SILVERM', expiry_date: '2027-02-28', strike_price: null, option_type: null, lot_size: 5, current_price: 0, previous_close: 0, open_interest: '19,450' },
+  { code: 'MCX-SILVERMIC-FUT', symbol: 'SILVERMIC FUT', name: 'MCX Silver Micro (1 Kg) Future', exchange: 'MCX', instrument_type: 'FUTURES', sector: 'MCX Bullion', underlying: 'SILVERMIC', expiry_date: '2027-02-28', strike_price: null, option_type: null, lot_size: 1, current_price: 0, previous_close: 0, open_interest: '42,100' },
+  { code: 'MCX-CRUDEOILM-FUT', symbol: 'CRUDEOILM FUT', name: 'MCX Crude Oil Mini (10 BBL) Future', exchange: 'MCX', instrument_type: 'FUTURES', sector: 'MCX Energy', underlying: 'CRUDEOILM', expiry_date: '2026-12-19', strike_price: null, option_type: null, lot_size: 10, current_price: 0, previous_close: 0, open_interest: '36,800' },
+  { code: 'MCX-BRENTCRUDE-FUT', symbol: 'BRENTCRUDE FUT', name: 'Brent Crude Oil (INR) Future', exchange: 'MCX', instrument_type: 'FUTURES', sector: 'MCX Energy', underlying: 'BRENTCRUDE', expiry_date: '2026-12-28', strike_price: null, option_type: null, lot_size: 100, current_price: 0, previous_close: 0, open_interest: '11,240' },
+  { code: 'MCX-NATGASMINI-FUT', symbol: 'NATGASMINI FUT', name: 'MCX Natural Gas Mini (250 mmBtu) Future', exchange: 'MCX', instrument_type: 'FUTURES', sector: 'MCX Energy', underlying: 'NATGASMINI', expiry_date: '2026-12-26', strike_price: null, option_type: null, lot_size: 250, current_price: 0, previous_close: 0, open_interest: '28,600' },
+  { code: 'MCX-PLATINUM-FUT', symbol: 'PLATINUM FUT', name: 'Platinum Bullion (10 Gm INR) Future', exchange: 'MCX', instrument_type: 'FUTURES', sector: 'MCX Bullion', underlying: 'PLATINUM', expiry_date: '2027-01-30', strike_price: null, option_type: null, lot_size: 10, current_price: 0, previous_close: 0, open_interest: '5,420' },
+  { code: 'MCX-PALLADIUM-FUT', symbol: 'PALLADIUM FUT', name: 'Palladium Bullion (10 Gm INR) Future', exchange: 'MCX', instrument_type: 'FUTURES', sector: 'MCX Bullion', underlying: 'PALLADIUM', expiry_date: '2027-01-30', strike_price: null, option_type: null, lot_size: 10, current_price: 0, previous_close: 0, open_interest: '3,890' },
+
+  // ---- EXPANDED MCX COMMODITY OPTIONS (ALL LIVE YAHOO) ----
+  { code: 'MCX-GOLD-ATM-CE', symbol: 'GOLD ATM CE', name: 'MCX Gold Call Option', exchange: 'MCX', instrument_type: 'OPTIONS', sector: 'Precious Metals', underlying: 'GOLD', expiry_date: '2026-12-26', strike_price: 0, strike_offset: 1, option_type: 'CE', lot_size: 100, current_price: 0, previous_close: 0, open_interest: '14,200' },
+  { code: 'MCX-SILVER-ATM-PE', symbol: 'SILVER ATM PE', name: 'MCX Silver Put Option', exchange: 'MCX', instrument_type: 'OPTIONS', sector: 'Precious Metals', underlying: 'SILVER', expiry_date: '2026-12-26', strike_price: 0, strike_offset: -1, option_type: 'PE', lot_size: 30, current_price: 0, previous_close: 0, open_interest: '11,650' },
+  { code: 'MCX-SILVERM-ATM-PE', symbol: 'SILVERM ATM PE', name: 'MCX Silver Mini Put Option', exchange: 'MCX', instrument_type: 'OPTIONS', sector: 'Precious Metals', underlying: 'SILVERM', expiry_date: '2026-12-26', strike_price: 0, strike_offset: -1, option_type: 'PE', lot_size: 5, current_price: 0, previous_close: 0, open_interest: '16,400' },
+  { code: 'MCX-CRUDEOILM-ATM-CE', symbol: 'CRUDEOILM CE', name: 'MCX Crude Oil Mini Call Option', exchange: 'MCX', instrument_type: 'OPTIONS', sector: 'Energy', underlying: 'CRUDEOILM', expiry_date: '2026-12-19', strike_price: 0, strike_offset: 1, option_type: 'CE', lot_size: 10, current_price: 0, previous_close: 0, open_interest: '29,800' },
+  { code: 'MCX-CRUDEOILM-ATM-PE', symbol: 'CRUDEOILM PE', name: 'MCX Crude Oil Mini Put Option', exchange: 'MCX', instrument_type: 'OPTIONS', sector: 'Energy', underlying: 'CRUDEOILM', expiry_date: '2026-12-19', strike_price: 0, strike_offset: -1, option_type: 'PE', lot_size: 10, current_price: 0, previous_close: 0, open_interest: '26,100' },
+  { code: 'MCX-COPPER-ATM-CE', symbol: 'COPPER CE', name: 'MCX Copper Call Option', exchange: 'MCX', instrument_type: 'OPTIONS', sector: 'Base Metals', underlying: 'COPPER', expiry_date: '2026-12-24', strike_price: 0, strike_offset: 1, option_type: 'CE', lot_size: 2500, current_price: 0, previous_close: 0, open_interest: '9,450' },
+  { code: 'MCX-COPPER-ATM-PE', symbol: 'COPPER PE', name: 'MCX Copper Put Option', exchange: 'MCX', instrument_type: 'OPTIONS', sector: 'Base Metals', underlying: 'COPPER', expiry_date: '2026-12-24', strike_price: 0, strike_offset: -1, option_type: 'PE', lot_size: 2500, current_price: 0, previous_close: 0, open_interest: '8,120' }
 ];
 
 const DERIVATIVE_UNDERLYING_YAHOO = {
@@ -635,14 +673,37 @@ const DERIVATIVE_UNDERLYING_YAHOO = {
   INFY: { yahooSymbol: 'INFY.NS', streamKey: 'INFY', unitScale: 1, isUsdCommodity: false, step: 20, futPremiumPct: 0.003 },
   SBIN: { yahooSymbol: 'SBIN.NS', streamKey: 'SBIN', unitScale: 1, isUsdCommodity: false, step: 10, futPremiumPct: 0.003 },
   ICICIBANK: { yahooSymbol: 'ICICIBANK.NS', streamKey: 'ICICIBANK', unitScale: 1, isUsdCommodity: false, step: 20, futPremiumPct: 0.003 },
+  AXISBANK: { yahooSymbol: 'AXISBANK.NS', streamKey: 'AXISBANK', unitScale: 1, isUsdCommodity: false, step: 20, futPremiumPct: 0.003 },
+  KOTAKBANK: { yahooSymbol: 'KOTAKBANK.NS', streamKey: 'KOTAKBANK', unitScale: 1, isUsdCommodity: false, step: 10, futPremiumPct: 0.003 },
+  LT: { yahooSymbol: 'LT.NS', streamKey: 'LT', unitScale: 1, isUsdCommodity: false, step: 50, futPremiumPct: 0.003 },
+  ITC: { yahooSymbol: 'ITC.NS', streamKey: 'ITC', unitScale: 1, isUsdCommodity: false, step: 5, futPremiumPct: 0.003 },
+  BHARTIARTL: { yahooSymbol: 'BHARTIARTL.NS', streamKey: 'BHARTIARTL', unitScale: 1, isUsdCommodity: false, step: 20, futPremiumPct: 0.003 },
+  BAJFINANCE: { yahooSymbol: 'BAJFINANCE.NS', streamKey: 'BAJFINANCE', unitScale: 1, isUsdCommodity: false, step: 20, futPremiumPct: 0.003 },
+  MARUTI: { yahooSymbol: 'MARUTI.NS', streamKey: 'MARUTI', unitScale: 1, isUsdCommodity: false, step: 100, futPremiumPct: 0.003 },
+  SUNPHARMA: { yahooSymbol: 'SUNPHARMA.NS', streamKey: 'SUNPHARMA', unitScale: 1, isUsdCommodity: false, step: 20, futPremiumPct: 0.003 },
+  TITAN: { yahooSymbol: 'TITAN.NS', streamKey: 'TITAN', unitScale: 1, isUsdCommodity: false, step: 50, futPremiumPct: 0.003 },
+  WIPRO: { yahooSymbol: 'WIPRO.NS', streamKey: 'WIPRO', unitScale: 1, isUsdCommodity: false, step: 5, futPremiumPct: 0.003 },
+  HCLTECH: { yahooSymbol: 'HCLTECH.NS', streamKey: 'HCLTECH', unitScale: 1, isUsdCommodity: false, step: 20, futPremiumPct: 0.003 },
+  NTPC: { yahooSymbol: 'NTPC.NS', streamKey: 'NTPC', unitScale: 1, isUsdCommodity: false, step: 5, futPremiumPct: 0.003 },
+  POWERGRID: { yahooSymbol: 'POWERGRID.NS', streamKey: 'POWERGRID', unitScale: 1, isUsdCommodity: false, step: 5, futPremiumPct: 0.003 },
+  ADANIENT: { yahooSymbol: 'ADANIENT.NS', streamKey: 'ADANIENT', unitScale: 1, isUsdCommodity: false, step: 50, futPremiumPct: 0.003 },
+  TATASTEEL: { yahooSymbol: 'TATASTEEL.NS', streamKey: 'TATASTEEL', unitScale: 1, isUsdCommodity: false, step: 5, futPremiumPct: 0.003 },
+  HINDALCO: { yahooSymbol: 'HINDALCO.NS', streamKey: 'HINDALCO', unitScale: 1, isUsdCommodity: false, step: 10, futPremiumPct: 0.003 },
+  'M&M': { yahooSymbol: 'M&M.NS', streamKey: 'M&M', unitScale: 1, isUsdCommodity: false, step: 50, futPremiumPct: 0.003 },
   GOLD: { yahooSymbol: 'GC=F', streamKey: 'MCX_GOLD', unitScale: 10 / 31.1034768, isUsdCommodity: true, step: 500, futPremiumPct: 0.001 },
   GOLDM: { yahooSymbol: 'GC=F', streamKey: 'MCX_GOLD', unitScale: 10 / 31.1034768, isUsdCommodity: true, step: 500, futPremiumPct: 0.001 },
   SILVER: { yahooSymbol: 'SI=F', streamKey: 'MCX_SILVER', unitScale: 1000 / 31.1034768, isUsdCommodity: true, step: 1000, futPremiumPct: 0.001 },
   SILVERM: { yahooSymbol: 'SI=F', streamKey: 'MCX_SILVER', unitScale: 1000 / 31.1034768, isUsdCommodity: true, step: 1000, futPremiumPct: 0.001 },
+  SILVERMIC: { yahooSymbol: 'SI=F', streamKey: 'MCX_SILVER', unitScale: 1000 / 31.1034768, isUsdCommodity: true, step: 1000, futPremiumPct: 0.001 },
   CRUDEOIL: { yahooSymbol: 'CL=F', streamKey: 'MCX_CRUDEOIL', unitScale: 1, isUsdCommodity: true, step: 100, futPremiumPct: 0.0015 },
+  CRUDEOILM: { yahooSymbol: 'CL=F', streamKey: 'MCX_CRUDEOIL', unitScale: 1, isUsdCommodity: true, step: 100, futPremiumPct: 0.0015 },
+  BRENTCRUDE: { yahooSymbol: 'BZ=F', streamKey: 'MCX_BRENTCRUDE', unitScale: 1, isUsdCommodity: true, step: 100, futPremiumPct: 0.0015 },
   NATURALGAS: { yahooSymbol: 'NG=F', streamKey: 'MCX_NATURALGAS', unitScale: 1, isUsdCommodity: true, step: 10, futPremiumPct: 0.0015 },
+  NATGASMINI: { yahooSymbol: 'NG=F', streamKey: 'MCX_NATURALGAS', unitScale: 1, isUsdCommodity: true, step: 10, futPremiumPct: 0.0015 },
   COPPER: { yahooSymbol: 'HG=F', streamKey: 'MCX_COPPER', unitScale: 2.20462, isUsdCommodity: true, step: 10, futPremiumPct: 0.001 },
-  ALUMINIUM: { yahooSymbol: 'ALI=F', streamKey: 'MCX_ALUMINIUM', unitScale: 1 / 1000, isUsdCommodity: true, step: 5, futPremiumPct: 0.001 }
+  ALUMINIUM: { yahooSymbol: 'ALI=F', streamKey: 'MCX_ALUMINIUM', unitScale: 1 / 1000, isUsdCommodity: true, step: 5, futPremiumPct: 0.001 },
+  PLATINUM: { yahooSymbol: 'PL=F', streamKey: 'MCX_PLATINUM', unitScale: 10 / 31.1034768, isUsdCommodity: true, step: 100, futPremiumPct: 0.001 },
+  PALLADIUM: { yahooSymbol: 'PA=F', streamKey: 'MCX_PALLADIUM', unitScale: 10 / 31.1034768, isUsdCommodity: true, step: 100, futPremiumPct: 0.001 }
 };
 
 function computeOptionPremium(spot, strike, optionType, step = 50, isMcx = false) {
