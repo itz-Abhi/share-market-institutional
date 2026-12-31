@@ -623,17 +623,60 @@ const DERIVATIVE_CONTRACTS = [
   }
 ];
 
+const DERIVATIVE_UNDERLYING_YAHOO = {
+  'NIFTY 50': { yahooSymbol: '^NSEI', streamKey: 'NIFTY50', unitScale: 1, isUsdCommodity: false, step: 50, futPremiumPct: 0.0025 },
+  NIFTY: { yahooSymbol: '^NSEI', streamKey: 'NIFTY50', unitScale: 1, isUsdCommodity: false, step: 50, futPremiumPct: 0.0025 },
+  BANKNIFTY: { yahooSymbol: '^NSEBANK', streamKey: 'BANKNIFTY', unitScale: 1, isUsdCommodity: false, step: 100, futPremiumPct: 0.0028 },
+  FINNIFTY: { yahooSymbol: 'NIFTY_FIN_SERVICE.NS', streamKey: 'FINNIFTY', unitScale: 1, isUsdCommodity: false, step: 50, futPremiumPct: 0.0025 },
+  MIDCPNIFTY: { yahooSymbol: 'NIFTY_MID_SELECT.NS', streamKey: 'MIDCPNIFTY', unitScale: 1, isUsdCommodity: false, step: 25, futPremiumPct: 0.0025 },
+  RELIANCE: { yahooSymbol: 'RELIANCE.NS', streamKey: 'RELIANCE', unitScale: 1, isUsdCommodity: false, step: 20, futPremiumPct: 0.003 },
+  HDFCBANK: { yahooSymbol: 'HDFCBANK.NS', streamKey: 'HDFCBANK', unitScale: 1, isUsdCommodity: false, step: 10, futPremiumPct: 0.003 },
+  TCS: { yahooSymbol: 'TCS.NS', streamKey: 'TCS', unitScale: 1, isUsdCommodity: false, step: 50, futPremiumPct: 0.003 },
+  INFY: { yahooSymbol: 'INFY.NS', streamKey: 'INFY', unitScale: 1, isUsdCommodity: false, step: 20, futPremiumPct: 0.003 },
+  SBIN: { yahooSymbol: 'SBIN.NS', streamKey: 'SBIN', unitScale: 1, isUsdCommodity: false, step: 10, futPremiumPct: 0.003 },
+  ICICIBANK: { yahooSymbol: 'ICICIBANK.NS', streamKey: 'ICICIBANK', unitScale: 1, isUsdCommodity: false, step: 20, futPremiumPct: 0.003 },
+  GOLD: { yahooSymbol: 'GC=F', streamKey: 'MCX_GOLD', unitScale: 10 / 31.1034768, isUsdCommodity: true, step: 500, futPremiumPct: 0.001 },
+  GOLDM: { yahooSymbol: 'GC=F', streamKey: 'MCX_GOLD', unitScale: 10 / 31.1034768, isUsdCommodity: true, step: 500, futPremiumPct: 0.001 },
+  SILVER: { yahooSymbol: 'SI=F', streamKey: 'MCX_SILVER', unitScale: 1000 / 31.1034768, isUsdCommodity: true, step: 1000, futPremiumPct: 0.001 },
+  SILVERM: { yahooSymbol: 'SI=F', streamKey: 'MCX_SILVER', unitScale: 1000 / 31.1034768, isUsdCommodity: true, step: 1000, futPremiumPct: 0.001 },
+  CRUDEOIL: { yahooSymbol: 'CL=F', streamKey: 'MCX_CRUDEOIL', unitScale: 1, isUsdCommodity: true, step: 100, futPremiumPct: 0.0015 },
+  NATURALGAS: { yahooSymbol: 'NG=F', streamKey: 'MCX_NATURALGAS', unitScale: 1, isUsdCommodity: true, step: 10, futPremiumPct: 0.0015 },
+  COPPER: { yahooSymbol: 'HG=F', streamKey: 'MCX_COPPER', unitScale: 2.20462, isUsdCommodity: true, step: 10, futPremiumPct: 0.001 },
+  ALUMINIUM: { yahooSymbol: 'ALI=F', streamKey: 'MCX_ALUMINIUM', unitScale: 1 / 1000, isUsdCommodity: true, step: 5, futPremiumPct: 0.001 }
+};
+
+function computeOptionPremium(spot, strike, optionType, step = 50, isMcx = false) {
+  const s = Number(spot);
+  const k = Number(strike);
+  if (!Number.isFinite(s) || s <= 0 || !Number.isFinite(k) || k <= 0) return 0;
+  const timeValueAtAtm = Math.max(2, s * (isMcx ? 0.012 : 0.0085));
+  const distRatio = Math.abs(k - s) / Math.max(s * 0.03, step || 10);
+  const timeValue = Math.max(0.5, timeValueAtAtm * Math.exp(-distRatio * 0.85));
+  const intrinsic = optionType === 'CE' ? Math.max(0, s - k) : Math.max(0, k - s);
+  return Math.max(0.5, Math.round((intrinsic + timeValue) * 100) / 100);
+}
+
 function getDerivativeContracts({ exchange, instrument_type, search } = {}) {
-  let list = DERIVATIVE_CONTRACTS.map((item) => {
+  const seenCodes = new Set();
+  let list = [];
+  for (const item of DERIVATIVE_CONTRACTS) {
+    if (seenCodes.has(item.code)) continue;
+    seenCodes.add(item.code);
+    const meta = DERIVATIVE_UNDERLYING_YAHOO[String(item.underlying || '').toUpperCase()] || null;
     const day_change = Math.round((item.current_price - item.previous_close) * 100) / 100;
     const day_change_percent =
       item.previous_close > 0 ? Math.round((day_change / item.previous_close) * 10000) / 100 : 0;
-    return {
+    list.push({
       ...item,
+      stream_key: meta?.streamKey || null,
+      unit_scale: meta?.unitScale || 1,
+      is_usd_commodity: Boolean(meta?.isUsdCommodity),
+      strike_step: meta?.step || 50,
+      fut_premium_pct: meta?.futPremiumPct || 0.0025,
       day_change,
       day_change_percent
-    };
-  });
+    });
+  }
 
   if (exchange && exchange !== 'ALL') {
     const ex = String(exchange).toUpperCase();
@@ -842,6 +885,8 @@ function buildAdminInstrumentCatalog({ indices = [], stocks = [] } = {}) {
 
 module.exports = {
   DERIVATIVE_CONTRACTS,
+  DERIVATIVE_UNDERLYING_YAHOO,
+  computeOptionPremium,
   getDerivativeContracts,
   getNextMonthlyExpiry,
   getLotSizeForUnderlying,

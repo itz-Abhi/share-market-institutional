@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { STOCK_ISIN_MAP, BENCHMARK_INDICES, getUpstoxInstrumentKey, getYahooEquitySymbol } = require('./instrumentRegistry');
+const { DERIVATIVE_UNDERLYING_YAHOO, computeOptionPremium } = require('../config/derivativeUniverse');
 
 const CACHE_TTL_MS = Math.max(5000, Number(process.env.MARKET_CACHE_TTL_MS) || 15000);
 const SCRIP_MASTER_TTL_MS = 24 * 60 * 60 * 1000;
@@ -982,8 +983,112 @@ const clearCache = () => {
   quoteCache.fallbackReason = null;
 };
 
+const derivativeQuoteCache = {
+  expiresAt: 0,
+  quotesByTicker: {},
+  usdinr: { price: 85.0, prev: 85.0 },
+};
+
+const enrichDerivativesWithLiveQuotes = async (contracts = [], forceRefresh = false) => {
+  if (!Array.isArray(contracts) || contracts.length === 0) return [];
+
+  const now = Date.now();
+  if (forceRefresh || now >= derivativeQuoteCache.expiresAt) {
+    const tickers = new Set(['USDINR=X']);
+    for (const c of contracts) {
+      const meta = DERIVATIVE_UNDERLYING_YAHOO[String(c.underlying || '').toUpperCase()];
+      if (meta?.yahooSymbol) tickers.add(meta.yahooSymbol);
+    }
+
+    const tickerList = Array.from(tickers);
+    const settled = await runInBatches(tickerList, 12, async (ticker) => {
+      const meta = await fetchYahooChartMeta(ticker);
+      if (!meta?.regularMarketPrice) return null;
+      const price = Number(meta.regularMarketPrice);
+      const prev = Number(meta.chartPreviousClose ?? meta.previousClose ?? price) || price;
+      return { ticker, price, prev };
+    });
+
+    const nextMap = { ...derivativeQuoteCache.quotesByTicker };
+    for (const res of settled) {
+      if (res.status === 'fulfilled' && res.value) {
+        nextMap[res.value.ticker] = { price: res.value.price, prev: res.value.prev };
+      }
+    }
+
+    if (nextMap['USDINR=X']) {
+      derivativeQuoteCache.usdinr = nextMap['USDINR=X'];
+    }
+    derivativeQuoteCache.quotesByTicker = nextMap;
+    derivativeQuoteCache.expiresAt = now + CACHE_TTL_MS;
+  }
+
+  const usdinr = derivativeQuoteCache.usdinr;
+  const quotesByTicker = derivativeQuoteCache.quotesByTicker;
+
+  return contracts.map((c) => {
+    const underlyingKey = String(c.underlying || '').toUpperCase();
+    const meta = DERIVATIVE_UNDERLYING_YAHOO[underlyingKey];
+    const q = meta ? quotesByTicker[meta.yahooSymbol] : null;
+    if (!meta || !q || !Number.isFinite(q.price) || q.price <= 0) {
+      return { ...c, data_source: c.data_source || 'CATALOG' };
+    }
+
+    const liveSpot = meta.isUsdCommodity
+      ? q.price * usdinr.price * meta.unitScale
+      : q.price * meta.unitScale;
+    const prevSpot = meta.isUsdCommodity
+      ? q.prev * usdinr.prev * meta.unitScale
+      : q.prev * meta.unitScale;
+
+    let currentPrice = c.current_price;
+    let previousClose = c.previous_close;
+    let strikePrice = c.strike_price;
+    let symbol = c.symbol;
+    let name = c.name;
+
+    if (c.instrument_type === 'FUTURES') {
+      currentPrice = Number((liveSpot * (1 + meta.futPremiumPct)).toFixed(2));
+      previousClose = Number((prevSpot * (1 + meta.futPremiumPct)).toFixed(2));
+    } else if (c.instrument_type === 'OPTIONS') {
+      const step = meta.step || 50;
+      const staticStrike = Number(c.strike_price) || 0;
+      const isStaleStrike = !staticStrike || Math.abs(staticStrike - liveSpot) / liveSpot > 0.12;
+      if (isStaleStrike) {
+        const atm = Math.round(liveSpot / step) * step;
+        strikePrice = c.option_type === 'CE' ? atm + step : Math.max(step, atm - step);
+        const symHead = String(c.symbol || underlyingKey).split(' ')[0];
+        symbol = `${symHead} ${strikePrice} ${c.option_type}`;
+        name = `${underlyingKey} ${strikePrice} ${c.option_type === 'CE' ? 'Call' : 'Put'} Option`;
+      }
+      const isMcx = c.exchange === 'MCX';
+      currentPrice = computeOptionPremium(liveSpot, strikePrice, c.option_type, step, isMcx);
+      previousClose = computeOptionPremium(prevSpot, strikePrice, c.option_type, step, isMcx);
+    }
+
+    const dayChange = Number((currentPrice - previousClose).toFixed(2));
+    const dayChangePercent =
+      previousClose > 0 ? Number(((dayChange / previousClose) * 100).toFixed(2)) : 0;
+
+    return {
+      ...c,
+      symbol,
+      name,
+      strike_price: strikePrice,
+      current_price: currentPrice,
+      previous_close: previousClose,
+      day_change: dayChange,
+      day_change_percent: dayChangePercent,
+      underlying_spot: Number(liveSpot.toFixed(2)),
+      usdinr_rate: meta.isUsdCommodity ? Number(usdinr.price.toFixed(4)) : 1,
+      data_source: 'LIVE',
+    };
+  });
+};
+
 module.exports = {
   enrichStocksWithLiveQuotes,
+  enrichDerivativesWithLiveQuotes,
   getMarketIndices,
   fetchHistoricalCandles,
   searchYahooIndianEquities,

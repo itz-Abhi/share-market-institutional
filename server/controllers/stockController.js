@@ -344,8 +344,10 @@ const getSymbolChart = async (req, res, next) => {
 
 const getDerivatives = async (req, res, next) => {
   try {
-    const { exchange = 'ALL', instrument_type = 'ALL', search = '' } = req.query;
-    const contracts = getDerivativeContracts({ exchange, instrument_type, search });
+    const { exchange = 'ALL', instrument_type = 'ALL', search = '', refresh = 'false' } = req.query;
+    const baseContracts = getDerivativeContracts({ exchange, instrument_type, search });
+    const forceRefresh = String(refresh).toLowerCase() === 'true';
+    const contracts = await marketDataService.enrichDerivativesWithLiveQuotes(baseContracts, forceRefresh);
     return apiSuccess(res, 'Derivative & MCX contracts retrieved', { contracts });
   } catch (err) {
     next(err);

@@ -1,13 +1,22 @@
 const { BENCHMARK_INDICES, getYahooEquitySymbol } = require('./instrumentRegistry');
+const { DERIVATIVE_UNDERLYING_YAHOO } = require('../config/derivativeUniverse');
 
 const INDEX_YAHOO_MAP = Object.fromEntries(
   BENCHMARK_INDICES.map((idx) => [String(idx.key).toUpperCase(), idx.yahooSymbol])
 );
 
+const DERIVATIVE_STREAM_YAHOO_MAP = {
+  ...Object.fromEntries(
+    Object.values(DERIVATIVE_UNDERLYING_YAHOO).map((m) => [String(m.streamKey).toUpperCase(), m.yahooSymbol])
+  ),
+  FX_USDINR: 'USDINR=X',
+};
+
 function resolveYahooSymbol(appSymbol) {
   const sym = String(appSymbol || '').trim().toUpperCase();
   if (INDEX_YAHOO_MAP[sym]) return INDEX_YAHOO_MAP[sym];
-  if (sym.startsWith('^')) return sym;
+  if (DERIVATIVE_STREAM_YAHOO_MAP[sym]) return DERIVATIVE_STREAM_YAHOO_MAP[sym];
+  if (sym.startsWith('^') || sym.includes('=')) return sym;
   return getYahooEquitySymbol(sym);
 }
 

@@ -28,7 +28,8 @@ const MARKET_SEGMENTS = [
   { id: 'EQUITY', label: 'Indian Equities (NSE/BSE)' },
   { id: 'NFO_FUT', label: 'NFO Futures' },
   { id: 'NFO_OPT', label: 'NFO Options' },
-  { id: 'MCX', label: 'MCX Commodities (F&O)' }
+  { id: 'MCX_FUT', label: 'MCX Futures' },
+  { id: 'MCX_OPT', label: 'MCX Options' }
 ];
 
 const CATEGORIES = ['All', 'Large Cap', 'Mid Cap', 'Small Cap'];
@@ -107,9 +108,11 @@ export const MarketsPage = () => {
     }
   }, []);
 
-  const fetchDerivatives = useCallback(async () => {
+  const fetchDerivatives = useCallback(async (forceRefresh = false) => {
     try {
-      const res = await api.get('/stocks/derivatives');
+      const res = await api.get('/stocks/derivatives', {
+        params: forceRefresh ? { refresh: true } : undefined,
+      });
       if (res?.success && Array.isArray(res.data?.contracts)) {
         setDerivatives(res.data.contracts);
       }
@@ -168,21 +171,25 @@ export const MarketsPage = () => {
     fetchStocks(false);
   }, [fetchStocks]);
 
-  // Live auto-refresh every 15 seconds so prices update automatically with the market
+  // Live auto-refresh every 15 seconds so prices update automatically with the market across all 4 segments
   useEffect(() => {
     const interval = setInterval(() => {
       fetchIndices(false);
       if (activeSegment === 'EQUITY') {
         fetchStocks(false, true);
+      } else {
+        fetchDerivatives(false);
       }
     }, 15000);
     return () => clearInterval(interval);
-  }, [fetchIndices, fetchStocks, activeSegment]);
+  }, [fetchIndices, fetchStocks, fetchDerivatives, activeSegment]);
 
-  // Real-time Yahoo Finance SSE stream for Equity stocks & Benchmark Indices on MarketsPage
+  // Real-time Yahoo Finance SSE stream for Equity stocks, Benchmark Indices, NFO & MCX on MarketsPage
   const marketStreamSymbols = [
     ...indices.map((idx) => idx.key).filter(Boolean),
-    ...(activeSegment === 'EQUITY' ? stocks.map((s) => s.symbol) : []),
+    ...(activeSegment === 'EQUITY'
+      ? stocks.map((s) => s.symbol)
+      : derivatives.map((d) => d.stream_key).filter(Boolean)),
   ];
   const handleMarketTick = useCallback((tick) => {
     const sym = String(tick.symbol || '').trim().toUpperCase();
@@ -241,6 +248,44 @@ export const MarketsPage = () => {
         };
       })
     );
+
+    setDerivatives((prev) =>
+      prev.map((c) => {
+        if (String(c.stream_key || '').trim().toUpperCase() !== sym) return c;
+        const unitScale = Number(c.unit_scale) || 1;
+        const fxRate = c.is_usd_commodity ? Number(c.usdinr_rate) || 85 : 1;
+        const liveSpot = nextPrice * fxRate * unitScale;
+        if (!Number.isFinite(liveSpot) || liveSpot <= 0) return c;
+
+        let nextContractPrice = Number(c.current_price);
+        if (c.instrument_type === 'FUTURES') {
+          const prem = Number(c.fut_premium_pct) || 0.0025;
+          nextContractPrice = Number((liveSpot * (1 + prem)).toFixed(2));
+        } else if (c.instrument_type === 'OPTIONS' && Number(c.strike_price) > 0) {
+          const k = Number(c.strike_price);
+          const step = Number(c.strike_step) || 50;
+          const isMcx = c.exchange === 'MCX';
+          const timeValueAtAtm = Math.max(2, liveSpot * (isMcx ? 0.012 : 0.0085));
+          const distRatio = Math.abs(k - liveSpot) / Math.max(liveSpot * 0.03, step);
+          const timeValue = Math.max(0.5, timeValueAtAtm * Math.exp(-distRatio * 0.85));
+          const intrinsic = c.option_type === 'CE' ? Math.max(0, liveSpot - k) : Math.max(0, k - liveSpot);
+          nextContractPrice = Math.max(0.5, Number((intrinsic + timeValue).toFixed(2)));
+        }
+
+        const prevClose = Number(c.previous_close) || nextContractPrice;
+        const dayChange = Number((nextContractPrice - prevClose).toFixed(2));
+        const dayChangePct = prevClose > 0 ? Number(((dayChange / prevClose) * 100).toFixed(2)) : 0;
+
+        return {
+          ...c,
+          current_price: nextContractPrice,
+          day_change: dayChange,
+          day_change_percent: dayChangePct,
+          underlying_spot: Number(liveSpot.toFixed(2)),
+          data_source: 'LIVE',
+        };
+      })
+    );
   }, []);
 
   useLiveStockStream(marketStreamSymbols, handleMarketTick, marketStreamSymbols.length > 0);
@@ -258,7 +303,7 @@ export const MarketsPage = () => {
   const handleRefreshAll = () => {
     setPage(1);
     fetchIndices(true);
-    fetchDerivatives();
+    fetchDerivatives(true);
     fetchStocks(true);
   };
 
@@ -269,7 +314,10 @@ export const MarketsPage = () => {
     if (activeSegment === 'NFO_OPT' && !(c.exchange === 'NFO' && c.instrument_type === 'OPTIONS')) {
       return false;
     }
-    if (activeSegment === 'MCX' && c.exchange !== 'MCX') {
+    if (activeSegment === 'MCX_FUT' && !(c.exchange === 'MCX' && c.instrument_type === 'FUTURES')) {
+      return false;
+    }
+    if (activeSegment === 'MCX_OPT' && !(c.exchange === 'MCX' && c.instrument_type === 'OPTIONS')) {
       return false;
     }
     if (searchQuery.trim()) {
@@ -369,7 +417,9 @@ export const MarketsPage = () => {
                 ? 'Search NFO Futures...'
                 : activeSegment === 'NFO_OPT'
                 ? 'Search NFO Options...'
-                : 'Search MCX (GOLD, SILVER, CRUDE)...'
+                : activeSegment === 'MCX_FUT'
+                ? 'Search MCX Futures (GOLD, SILVER, CRUDE)...'
+                : 'Search MCX Options (GOLDM, CRUDE, SILVER)...'
             }
             className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-navy-950 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-finblue-500"
           />
