@@ -11,7 +11,8 @@ const ALLOWED_DOC_KEYS = [
   'address_proof',
   'signature',
   'photograph',
-  'bank_proof'
+  'bank_proof',
+  'fno_statement'
 ];
 
 function parseKycDocs(raw) {

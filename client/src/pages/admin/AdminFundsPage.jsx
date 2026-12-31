@@ -196,13 +196,24 @@ export const AdminFundsPage = () => {
       return;
     }
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
+      const dataUrl = String(reader.result || '');
+      const isValidImage = await new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img.naturalWidth > 0 && img.naturalHeight > 0);
+        img.onerror = () => resolve(false);
+        img.src = dataUrl;
+      });
+      if (!isValidImage) {
+        addToast('Invalid or corrupted QR image. Please select a genuine PNG, JPG, or WebP image.', 'error');
+        return;
+      }
       setPaymentConfigForm((prev) => ({
         ...prev,
         upi: {
           ...prev.upi,
           qr_mode: 'CUSTOM_IMAGE',
-          custom_qr_image: String(reader.result || '')
+          custom_qr_image: dataUrl
         }
       }));
       addToast('QR image loaded. Click Save Settings to publish it for clients.', 'info');

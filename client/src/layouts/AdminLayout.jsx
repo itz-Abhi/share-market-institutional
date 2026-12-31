@@ -160,9 +160,20 @@ export const AdminLayout = () => {
 
     const reader = new FileReader();
     reader.onload = async () => {
+      const dataUrl = reader.result;
+      const isValidImage = await new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img.naturalWidth > 0 && img.naturalHeight > 0);
+        img.onerror = () => resolve(false);
+        img.src = dataUrl;
+      });
+      if (!isValidImage) {
+        addToast('Invalid or corrupted image file. Please select a genuine PNG, JPG, or WebP image.', 'error');
+        return;
+      }
       try {
         setUploadingAvatar(true);
-        await uploadAvatar(reader.result);
+        await uploadAvatar(dataUrl);
         addToast('Profile photo updated!', 'success');
       } catch (err) {
         addToast(err.message || 'Could not update profile photo.', 'error');

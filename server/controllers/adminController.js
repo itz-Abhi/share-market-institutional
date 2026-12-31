@@ -7,7 +7,7 @@ const {
   resolveSafeKycDoc,
   buildApprovedDematDetails
 } = require('../services/adminKycService');
-const { processAndSaveKycDocuments, clearLoginAttempts } = require('../services/kycOnboardingService');
+const { processAndSaveKycDocuments, cleanupKycDocuments, clearLoginAttempts } = require('../services/kycOnboardingService');
 const { syncAllNseEquities } = require('../services/nseEquitySyncService');
 const { sendDematCredentialsEmail } = require('../services/emailService');
 const {
@@ -1202,41 +1202,48 @@ const adminOpenDematRegistration = async (req, res, next) => {
         }
       }
 
-      const result = await db.query(
-        `INSERT INTO users (
-          broker_id, full_name, email, email_verified, mobile_number, password_hash, security_pin_hash,
-          aadhaar_number, pan_number, date_of_birth, gender, address, city, state, pincode,
-          occupation, income_range, source_of_income, trading_experience,
-          bank_name, bank_account_number, bank_ifsc, kyc_documents, demat_status, status, must_change_password
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          assignedBrokerId,
-          full_name, email, true, mobile_number, password_hash, security_pin_hash,
-          cleanAadhaar, cleanPan, date_of_birth, gender, combinedAddress, city, state, pincode,
-          occupation, income_range, source_of_income, trading_experience,
-          bank_name, bank_account_number, cleanIfsc, JSON.stringify(kycDocsMeta),
-          initialDematStatus, 'ACTIVE', must_change_password ? 1 : 0
-        ]
-      );
-
-      const newUserId = result.insertId;
-      const client_code = generateClientCode(newUserId);
+      let newUserId;
+      let client_code;
       let dematInfo = null;
-
-      if (auto_approve) {
-        dematInfo = buildApprovedDematDetails(newUserId, { depository, dp_name, dp_id, bo_id, demat_account_no });
-        await db.query(
-          `UPDATE users
-           SET client_code = ?, depository = ?, dp_name = ?, dp_id = ?, bo_id = ?, demat_account_no = ?
-           WHERE id = ?`,
-          [client_code, dematInfo.depository, dematInfo.dp_name, dematInfo.dp_id, dematInfo.bo_id, dematInfo.demat_account_no, newUserId]
+      try {
+        const result = await db.query(
+          `INSERT INTO users (
+            broker_id, full_name, email, email_verified, mobile_number, password_hash, security_pin_hash,
+            aadhaar_number, pan_number, date_of_birth, gender, address, city, state, pincode,
+            occupation, income_range, source_of_income, trading_experience,
+            bank_name, bank_account_number, bank_ifsc, kyc_documents, demat_status, status, must_change_password
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            assignedBrokerId,
+            full_name, email, true, mobile_number, password_hash, security_pin_hash,
+            cleanAadhaar, cleanPan, date_of_birth, gender, combinedAddress, city, state, pincode,
+            occupation, income_range, source_of_income, trading_experience,
+            bank_name, bank_account_number, cleanIfsc, JSON.stringify(kycDocsMeta),
+            initialDematStatus, 'ACTIVE', must_change_password ? 1 : 0
+          ]
         );
-      } else {
-        await db.query('UPDATE users SET client_code = ? WHERE id = ?', [client_code, newUserId]);
-      }
 
-      await db.query('INSERT INTO user_roles (user_id, role_id) VALUES (?, 2)', [newUserId]);
-      await db.query('INSERT INTO watchlists (user_id, name) VALUES (?, ?)', [newUserId, 'My Watchlist']);
+        newUserId = result.insertId;
+        client_code = generateClientCode(newUserId);
+
+        if (auto_approve) {
+          dematInfo = buildApprovedDematDetails(newUserId, { depository, dp_name, dp_id, bo_id, demat_account_no });
+          await db.query(
+            `UPDATE users
+             SET client_code = ?, depository = ?, dp_name = ?, dp_id = ?, bo_id = ?, demat_account_no = ?
+             WHERE id = ?`,
+            [client_code, dematInfo.depository, dematInfo.dp_name, dematInfo.dp_id, dematInfo.bo_id, dematInfo.demat_account_no, newUserId]
+          );
+        } else {
+          await db.query('UPDATE users SET client_code = ? WHERE id = ?', [client_code, newUserId]);
+        }
+
+        await db.query('INSERT INTO user_roles (user_id, role_id) VALUES (?, 2)', [newUserId]);
+        await db.query('INSERT INTO watchlists (user_id, name) VALUES (?, ?)', [newUserId, 'My Watchlist']);
+      } catch (dbErr) {
+        cleanupKycDocuments(prelimCode);
+        throw dbErr;
+      }
 
       await logActivity(
         req.user.id,
@@ -1560,8 +1567,12 @@ const getKycDocument = async (req, res, next) => {
     }
 
     const fileMeta = resolveSafeKycDoc(userRow, docKey);
+    const safeDownloadName = String(fileMeta.fileName || docKey)
+      .replace(/[^A-Za-z0-9._-]/g, '_')
+      .slice(0, 80);
+    const disposition = fileMeta.mimeType === 'application/pdf' ? 'attachment' : 'inline';
     res.setHeader('Content-Type', fileMeta.mimeType);
-    res.setHeader('Content-Disposition', `inline; filename="${fileMeta.fileName}"`);
+    res.setHeader('Content-Disposition', `${disposition}; filename="${safeDownloadName}"`);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     return res.sendFile(fileMeta.absolutePath);
   } catch (err) {

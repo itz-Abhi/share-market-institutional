@@ -12,7 +12,8 @@ const {
   checkLoginLock,
   recordFailedLogin,
   clearLoginAttempts,
-  processAndSaveKycDocuments
+  processAndSaveKycDocuments,
+  cleanupKycDocuments
 } = require('../services/kycOnboardingService');
 const {
   lookupLocation,
@@ -191,27 +192,34 @@ const register = async (req, res, next) => {
         }
       }
 
-      const result = await db.query(
-        `INSERT INTO users (
-          broker_id, full_name, email, email_verified, mobile_number, password_hash, security_pin_hash,
-          aadhaar_number, pan_number, date_of_birth, gender, address, city, state, pincode,
-          occupation, income_range, source_of_income, trading_experience,
-          bank_name, bank_account_number, bank_ifsc, kyc_documents, demat_status, status
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          assignedBroker ? assignedBroker.id : null,
-          full_name, email, true, mobile_number, password_hash, security_pin_hash,
-          cleanAadhaar, cleanPan, date_of_birth, gender, combinedAddress, city, state, pincode,
-          occupation, income_range, source_of_income, trading_experience,
-          bank_name, bank_account_number, cleanIfsc, JSON.stringify(kycDocsMeta), 'KYC Submitted (Pending Verification)', 'ACTIVE'
-        ]
-      );
-      const newUserId = result.insertId;
-      const client_code = generateClientCode(newUserId);
-      await db.query('UPDATE users SET client_code = ? WHERE id = ?', [client_code, newUserId]);
+      let newUserId;
+      let client_code;
+      try {
+        const result = await db.query(
+          `INSERT INTO users (
+            broker_id, full_name, email, email_verified, mobile_number, password_hash, security_pin_hash,
+            aadhaar_number, pan_number, date_of_birth, gender, address, city, state, pincode,
+            occupation, income_range, source_of_income, trading_experience,
+            bank_name, bank_account_number, bank_ifsc, kyc_documents, demat_status, status
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            assignedBroker ? assignedBroker.id : null,
+            full_name, email, true, mobile_number, password_hash, security_pin_hash,
+            cleanAadhaar, cleanPan, date_of_birth, gender, combinedAddress, city, state, pincode,
+            occupation, income_range, source_of_income, trading_experience,
+            bank_name, bank_account_number, cleanIfsc, JSON.stringify(kycDocsMeta), 'KYC Submitted (Pending Verification)', 'ACTIVE'
+          ]
+        );
+        newUserId = result.insertId;
+        client_code = generateClientCode(newUserId);
+        await db.query('UPDATE users SET client_code = ? WHERE id = ?', [client_code, newUserId]);
 
-      await db.query('INSERT INTO user_roles (user_id, role_id) VALUES (?, 2)', [newUserId]);
-      await db.query('INSERT INTO watchlists (user_id, name) VALUES (?, ?)', [newUserId, 'My Watchlist']);
+        await db.query('INSERT INTO user_roles (user_id, role_id) VALUES (?, 2)', [newUserId]);
+        await db.query('INSERT INTO watchlists (user_id, name) VALUES (?, ?)', [newUserId, 'My Watchlist']);
+      } catch (dbErr) {
+        cleanupKycDocuments(prelimCode);
+        throw dbErr;
+      }
 
       return apiSuccess(res, 'Open Demat KYC submitted! Your application is pending Admin verification.', {
         pending_approval: true,

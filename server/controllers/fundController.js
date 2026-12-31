@@ -1,6 +1,12 @@
 const db = require('../config/db');
-const { apiSuccess, apiError } = require('../utils/helpers');
+const { apiSuccess, apiError, detectValidImageFormat } = require('../utils/helpers');
 const { getScopedBrokerId } = require('../utils/brokerHelper');
+
+const MAX_QR_IMAGE_BYTES = 3 * 1024 * 1024; // 3 MB (matches AdminFundsPage UI)
+const ALLOWED_QR_IMAGE_HOSTS = String(process.env.ALLOWED_QR_IMAGE_HOSTS || '')
+  .split(',')
+  .map((h) => h.trim().toLowerCase())
+  .filter(Boolean);
 
 function generateFundReference(txnType) {
   const now = new Date();
@@ -1024,13 +1030,43 @@ const updateAdminPaymentConfig = async (req, res, next) => {
       if (!customQrImage) {
         return apiError(res, 'Please upload a QR / Barcode image for Custom Image mode.', 400);
       }
-      const isValidDataUri = /^data:image\/(png|jpeg|jpg|webp);base64,[a-zA-Z0-9+/=]+$/i.test(customQrImage);
-      const isValidHttps = /^https:\/\/.+/i.test(customQrImage);
-      if (!isValidDataUri && !isValidHttps) {
-        return apiError(res, 'Custom QR image must be a valid PNG, JPG, or WebP image.', 400);
-      }
-      if (customQrImage.length > 7 * 1024 * 1024) {
-        return apiError(res, 'QR image size is too large. Please upload an image under 5 MB.', 400);
+      const dataUriMatch = customQrImage.match(/^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=\s]+)$/i);
+      if (dataUriMatch) {
+        const rawExt = dataUriMatch[1].toLowerCase();
+        const claimedExt = rawExt === 'jpeg' ? 'jpg' : rawExt;
+        const cleanBase64 = dataUriMatch[2].replace(/\s+/g, '');
+        const buffer = Buffer.from(cleanBase64, 'base64');
+
+        if (!buffer.length || buffer.length > MAX_QR_IMAGE_BYTES) {
+          return apiError(res, 'QR image size is too large. Please upload an image under 3 MB.', 400);
+        }
+
+        const detectedExt = detectValidImageFormat(buffer);
+        if (!detectedExt) {
+          return apiError(res, 'Invalid or corrupted QR image. Only genuine PNG, JPG, or WebP images are allowed.', 400);
+        }
+        if (detectedExt !== claimedExt) {
+          return apiError(res, 'QR image content does not match its declared format. Please upload a valid PNG, JPG, or WebP image.', 400);
+        }
+      } else {
+        let parsedUrl = null;
+        try {
+          parsedUrl = new URL(customQrImage);
+        } catch {
+          parsedUrl = null;
+        }
+        const hostAllowed =
+          parsedUrl &&
+          parsedUrl.protocol === 'https:' &&
+          ALLOWED_QR_IMAGE_HOSTS.length > 0 &&
+          ALLOWED_QR_IMAGE_HOSTS.includes(parsedUrl.hostname.toLowerCase());
+        if (!hostAllowed) {
+          return apiError(
+            res,
+            'Custom QR image must be an uploaded PNG, JPG, or WebP image (or an allowlisted HTTPS URL).',
+            400
+          );
+        }
       }
     }
 
