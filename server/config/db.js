@@ -798,11 +798,12 @@ async function initDatabase() {
 }
 
 // Initialise DB pool attempt
-initDatabase();
+const initPromise = initDatabase();
 
 module.exports = {
   getPool: () => pool,
   isMySQLConnected: () => isConnected,
+  whenReady: () => initPromise,
   getFallbackStore: () => {
     if (!fallbackStore) {
       fallbackStore = initFallbackStore();
