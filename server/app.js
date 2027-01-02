@@ -61,19 +61,25 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 }));
 
-// Request parsers with size boundaries (25mb reserved exclusively for 5-step KYC registration docs)
+// Request parsers with size boundaries (25mb reserved exclusively for 5-step KYC registration docs; 5mb for avatar/QR)
 const defaultJsonParser = express.json({ limit: '150kb' });
+const imageUploadJsonParser = express.json({ limit: '5mb' });
 const kycJsonParser = express.json({ limit: '25mb' });
 
 app.use((req, res, next) => {
   if (
     req.originalUrl &&
     (req.originalUrl.startsWith('/api/auth/register') ||
-      req.originalUrl.startsWith('/api/admin/kyc/register') ||
-      req.originalUrl.startsWith('/api/users/profile/avatar') ||
-      req.originalUrl.startsWith('/api/admin/funds/payment-config'))
+      req.originalUrl.startsWith('/api/admin/kyc/register'))
   ) {
     return kycJsonParser(req, res, next);
+  }
+  if (
+    req.originalUrl &&
+    (req.originalUrl.startsWith('/api/users/profile/avatar') ||
+      req.originalUrl.startsWith('/api/admin/funds/payment-config'))
+  ) {
+    return imageUploadJsonParser(req, res, next);
   }
   return defaultJsonParser(req, res, next);
 });

@@ -54,12 +54,40 @@ export const DocumentUploadCard = ({
     }
 
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
+      const dataUrl = reader.result;
+      const mimeType = file.type.toLowerCase();
+
+      if (mimeType === 'application/pdf') {
+        try {
+          const headBytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+          const header = new TextDecoder('ascii').decode(headBytes);
+          if (!/^%PDF-[12]\.\d/.test(header)) {
+            setFileError('Invalid or corrupted PDF file. Please upload a genuine PDF document.');
+            return;
+          }
+        } catch {
+          setFileError('Unable to verify selected PDF file. Please try another copy.');
+          return;
+        }
+      } else {
+        const isValidImage = await new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve(img.naturalWidth > 0 && img.naturalHeight > 0);
+          img.onerror = () => resolve(false);
+          img.src = dataUrl;
+        });
+        if (!isValidImage) {
+          setFileError('Invalid or corrupted image file. Please select a genuine JPG, PNG, or WEBP image.');
+          return;
+        }
+      }
+
       onChange({
         fileName: file.name,
-        mimeType: file.type.toLowerCase(),
+        mimeType,
         sizeBytes: file.size,
-        dataUrl: reader.result,
+        dataUrl,
         signatureMode: 'upload'
       });
     };

@@ -277,10 +277,33 @@ const detectValidImageFormat = (buffer) => {
 };
 
 /**
- * Inspect binary magic bytes to verify a buffer starts with a genuine PDF header (%PDF-).
+ * Inspect PDF header, version, trailer EOF marker, and block dangerous active-content tokens.
  */
 const isValidPdfBuffer = (buffer) => {
-  return Buffer.isBuffer(buffer) && buffer.length >= 16 && buffer.toString('ascii', 0, 5) === '%PDF-';
+  if (!Buffer.isBuffer(buffer) || buffer.length < 32) {
+    return false;
+  }
+
+  const header = buffer.toString('ascii', 0, Math.min(16, buffer.length));
+  if (!/^%PDF-[12]\.\d/.test(header)) {
+    return false;
+  }
+
+  const tail = buffer.toString('latin1', Math.max(0, buffer.length - 1024));
+  if (!tail.includes('%%EOF')) {
+    return false;
+  }
+
+  // Reject PDFs declaring embedded scripts, automatic actions, launches, or embedded files
+  const fullLatin1 = buffer.toString('latin1');
+  if (/\/(?:JavaScript|OpenAction|Launch|EmbeddedFile)\b/.test(fullLatin1)) {
+    return false;
+  }
+  if (/\/JS(?:\s|\(|<|\[|\/)/.test(fullLatin1)) {
+    return false;
+  }
+
+  return true;
 };
 
 module.exports = {

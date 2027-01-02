@@ -417,6 +417,21 @@ function processAndSaveKycDocuments(clientCode, rawDocs) {
   return metadata;
 }
 
+/**
+ * Remove a KYC upload directory if registration fails after files were persisted.
+ */
+function cleanupKycDocuments(clientCode) {
+  const safeClient = String(clientCode || '').replace(/[^A-Za-z0-9_-]/g, '');
+  if (!safeClient) return;
+  const targetDir = path.resolve(UPLOAD_ROOT, safeClient);
+  if (!targetDir.startsWith(UPLOAD_ROOT + path.sep)) return;
+  try {
+    fs.rmSync(targetDir, { recursive: true, force: true });
+  } catch (cleanupErr) {
+    console.error('Failed to clean up orphaned KYC directory:', cleanupErr.message);
+  }
+}
+
 module.exports = {
   maskAadhaar,
   issueEmailOtp,
@@ -427,5 +442,6 @@ module.exports = {
   checkLoginLock,
   recordFailedLogin,
   clearLoginAttempts,
-  processAndSaveKycDocuments
+  processAndSaveKycDocuments,
+  cleanupKycDocuments
 };
